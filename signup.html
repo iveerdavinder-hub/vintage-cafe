@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17120f">
+  <meta name="description" content="Sign up for Vintage Cafe in Patiala Gate, Sangrur to explore our cafe experience, photo gallery, and live kitchen menu.">
+  <title>Welcome | Vintage Cafe, Sangrur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#17120f;
+      --ink-2:#201914;
+      --paper:#f4eee4;
+      --cream:#e8ddcc;
+      --gold:#bd9862;
+      --muted:#a99c8c;
+      --danger:#e07a68;
+      --line:rgba(244,238,228,.16);
+      --serif:'Playfair Display',Georgia,serif;
+      --sans:'DM Sans',Arial,sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);min-height:100dvh;overflow-x:clip}
+    a{color:inherit;text-decoration:none}
+    button,input{font:inherit}
+    .grain{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.055;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+
+    .auth-shell{min-height:100dvh;display:grid;grid-template-columns:1.05fr .95fr}
+
+    .auth-showcase{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:42px 6vw 46px;background:#211914;overflow:hidden;border-right:1px solid var(--line)}
+    .auth-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);filter:brightness(.62)}
+    .auth-scrim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,13,10,.78) 0%,rgba(17,13,10,.34) 45%,rgba(17,13,10,.92) 100%);pointer-events:none}
+    .brand{position:relative;z-index:2;display:inline-block;font:700 24px var(--serif);letter-spacing:.03em}
+    .brand span{display:block;font:500 9px var(--sans);letter-spacing:.34em;color:var(--gold);margin-top:4px}
+
+    .showcase-copy{position:relative;z-index:2;max-width:520px}
+    .eyebrow{font-size:10px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:13px;margin-bottom:18px}
+    .eyebrow:before{content:"";width:34px;height:1px;background:var(--gold)}
+    .showcase-copy h1{font:600 clamp(38px,4.5vw,62px)/1.02 var(--serif);letter-spacing:-.045em;margin:0 0 18px}
+    .showcase-copy h1 em{font-weight:500;color:#d5b98f}
+    .showcase-copy p{margin:0 0 28px;font-size:14px;line-height:1.8;color:#d6cab9;max-width:46ch}
+    .showcase-meta{display:flex;gap:28px;flex-wrap:wrap;padding-top:20px;border-top:1px solid rgba(244,238,228,.18);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#d8cbb9}
+    .showcase-meta strong{display:block;font:600 18px/1.2 var(--serif);letter-spacing:0;text-transform:none;color:var(--paper);margin-bottom:3px}
+
+    .auth-panel{display:flex;align-items:center;justify-content:center;padding:48px 6vw;background:var(--ink);position:relative}
+    .auth-card{width:100%;max-width:440px}
+    .auth-card-head{margin-bottom:26px}
+    .auth-card-head h2{font:600 clamp(30px,3.2vw,42px)/1.08 var(--serif);letter-spacing:-.035em;margin:12px 0 8px}
+    .auth-card-head p{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}
+
+    .auth-tabs{position:relative;display:inline-flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02);margin-bottom:24px}
+    .auth-tab{position:relative;z-index:1;background:transparent;border:0;border-radius:7px;color:#d6cab9;padding:9px 18px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;cursor:pointer;transition:color .28s}
+    .auth-tab[aria-selected="true"]{color:var(--ink);font-weight:600}
+    .anim-pill{position:absolute;top:0;left:0;pointer-events:none;z-index:0;opacity:0;border-radius:7px;background:var(--gold);transform-origin:0 0;transition:transform .28s cubic-bezier(.34,1.35,.64,1),width .28s cubic-bezier(.34,1.35,.64,1),height .28s cubic-bezier(.34,1.35,.64,1),opacity .2s ease}
+
+    .auth-form{display:grid;gap:16px}
+    .auth-form[hidden]{display:none}
+    .field{display:grid;gap:7px}
+    .field label{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#d8cbb9}
+    .field label span{color:var(--muted);letter-spacing:.12em;font-size:9px}
+    .input-wrap{position:relative;display:flex;align-items:center}
+    .field input{width:100%;background:rgba(255,255,255,.035);border:1px solid rgba(244,238,228,.18);border-radius:8px;padding:12px 14px;color:var(--paper);font-size:14px;outline:none;transition:border-color .22s,background-color .22s}
+    .field input::placeholder{color:#7f7265}
+    .field input:focus{border-color:var(--gold);background:rgba(255,255,255,.055)}
+    .field input.has-toggle{padding-right:42px}
+    .field input.invalid{border-color:var(--danger)}
+    .pw-toggle{position:absolute;right:8px;background:transparent;border:0;color:var(--muted);padding:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;transition:color .2s}
+    .pw-toggle:hover{color:var(--gold)}
+    .field-error{font-size:11px;color:var(--danger);min-height:14px;line-height:1.4}
+    .field-error:empty{display:none}
+
+    .form-banner{display:none;padding:12px 14px;border-radius:8px;font-size:12px;line-height:1.55;border:1px solid rgba(224,122,104,.4);background:rgba(224,122,104,.1);color:#f3b5aa}
+    .form-banner.visible{display:block}
+
+    .glow-wrap{position:relative;display:inline-flex;width:100%;margin-top:4px}
+    .glow-effect{pointer-events:none;position:absolute;inset:0;border-radius:8px;z-index:0;transform:scale(.94);filter:blur(12px);opacity:.78;background-image:linear-gradient(120deg,#FF5733,#33FF57,#3357FF,#F1C40F,#FF5733);background-size:300% 300%;animation:glowColorShift 3s ease infinite alternate;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+    .glow-wrap:hover .glow-effect,.glow-wrap:focus-within .glow-effect{transform:scale(.98);opacity:1}
+    @keyframes glowColorShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 100%}}
+    .glow-btn{position:relative;z-index:1;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:7px;background:#09090b;color:#fafafa;border:0;outline:1px solid rgba(255,242,242,.15);padding:14px 18px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),outline-color .25s,opacity .2s}
+    .glow-btn:hover{outline-color:rgba(255,242,242,.38);color:#fff}
+    .glow-btn:active{transform:translateY(-1px) scale(.99)}
+    .glow-btn:disabled{opacity:.65;cursor:wait}
+    .glow-btn svg.glow-arrow{width:16px;height:16px;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+    .glow-btn:hover svg.glow-arrow{transform:translateX(2px)}
+
+    .auth-foot-note{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:11px;line-height:1.7;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .auth-foot-note button{background:none;border:0;padding:0;color:var(--gold);cursor:pointer;font-size:11px;letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px}
+    .auth-foot-note button.skip-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid rgba(244,238,228,.22);border-radius:7px;color:var(--paper);text-decoration:none;font-size:10px;letter-spacing:.16em;text-transform:uppercase;transition:border-color .22s,color .22s,transform .18s}
+    .auth-foot-note button.skip-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .auth-foot-note button.skip-btn:active{transform:translateY(-1px) scale(.98)}
+    .auth-foot-note button.skip-btn:disabled{opacity:.6;cursor:wait}
+
+    @media(max-width:900px){
+      .auth-shell{grid-template-columns:1fr}
+      .auth-showcase{min-height:270px;padding:28px 6vw 30px;border-right:0;border-bottom:1px solid var(--line);gap:24px}
+      .showcase-copy p,.showcase-meta{display:none}
+      .auth-panel{padding:36px 6vw 52px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+      .glow-effect{animation:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <main class="auth-shell">
+    <section class="auth-showcase" aria-label="Vintage Cafe welcome">
+      <img class="auth-photo" src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1800&q=85" alt="Warm cafe tables and ambient lighting at Vintage Cafe, Sangrur" onerror="this.onerror=null;this.src='/assets/gallery/celebration-table.jpg'">
+      <div class="auth-scrim"></div>
+      <div class="brand">VINTAGE CAFE<span>SANGRUR · PUNJAB</span></div>
+      <div class="showcase-copy">
+        <div class="eyebrow">A little place for lovely moments</div>
+        <h1>Good food starts with a <em>warm welcome.</em></h1>
+        <p>Create your Vintage Cafe guest pass to explore our live kitchen menu, cafe gallery, and seasonal celebration setups at Patiala Gate, Sangrur.</p>
+        <div class="showcase-meta">
+          <div><strong>Patiala Gate</strong>Sangrur 148001</div>
+          <div><strong>5.0 ★</strong>Guest Rated Dine-In</div>
+          <div><strong>8:00 PM</strong>Listed Daily Close</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-label="Guest account access">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <div class="eyebrow">Guest Access</div>
+          <h2 id="authHeading">Sign up to enter.</h2>
+          <p id="authSubtext">Join with your details below to unlock the Vintage Cafe front page and full live menu.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-tab" role="tab" id="tabSignup" data-mode="signup" aria-selected="true">Create Account</button>
+          <button type="button" class="auth-tab" role="tab" id="tabLogin" data-mode="login" aria-selected="false">Sign In</button>
+        </div>
+
+        <form class="auth-form" id="signupForm" novalidate>
+          <div class="form-banner" id="signupBanner" role="alert"></div>
+
+          <div class="field">
+            <label for="suName">Full Name</label>
+            <input type="text" id="suName" name="fullName" autocomplete="name" placeholder="Aarav Sharma" required>
+            <div class="field-error" id="errSuName"></div>
+          </div>
+
+          <div class="field">
+            <label for="suEmail">Email Address</label>
+            <input type="email" id="suEmail" name="email" autocomplete="email" placeholder="aarav@example.com" required>
+            <div class="field-error" id="errSuEmail"></div>
+          </div>
+
+          <div class="field">
+            <label for="suPhone">Phone Number <span>Optional</span></label>
+            <input type="tel" id="suPhone" name="phone" autocomplete="tel" placeholder="+91 98765 43210">
+            <div class="field-error" id="errSuPhone"></div>
+          </div>
+
+          <div class="field">
+            <label for="suPassword">Password <span>Min 6 chars</span></label>
+            <div class="input-wrap">
+              <input type="password" class="has-toggle" id="suPassword" name="password" autocomplete="new-password" placeholder="Create a password" required>
+              <button type="button" class="pw-toggle" data-toggle-for="suPassword" aria-label="Show password">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="field-error" id="errSuPassword"></div>
+          </div>
+
+          <span class="glow-wrap">
+            <span class="glow-effect" aria-hidden="true"></span>
+            <button type="submit" class="glow-btn" id="signupSubmitBtn">
+              <span class="btn-label">Create Account &amp; Enter Cafe</span>
+              <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </span>
+        </form>
+
+        <form class="auth-form" id="loginForm" hidden novalidate>
+          <div class="form-banner" id="loginBanner" role="alert"></div>
+
+          <div class="field">
+            <label for="liEmail">Email Address</label>
+            <input type="email" id="liEmail" name="email" autocomplete="email" placeholder="aarav@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="liPassword">Password</label>
+            <div class="input-wrap">
+              <input type="password" class="has-toggle" id="liPassword" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" class="pw-toggle" data-toggle-for="liPassword" aria-label="Show password">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <span class="glow-wrap">
+            <span class="glow-effect" aria-hidden="true"></span>
+            <button type="submit" class="glow-btn" id="loginSubmitBtn">
+              <span class="btn-label">Sign In &amp; Enter Cafe</span>
+              <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </span>
+        </form>
+
+        <div class="auth-foot-note">
+          <span id="switchPrompt">Already have an account? <button type="button" id="quickSwitchBtn">Sign in here</button></span>
+          <button type="button" class="skip-btn" id="skipAuthBtn">Skip <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const nextRaw = params.get('next') || '/';
+    const safeNext = (nextRaw.startsWith('/') && !nextRaw.startsWith('//') && !nextRaw.startsWith('/signup') && !nextRaw.startsWith('/login')) ? nextRaw : '/';
+
+    const tabsContainer = document.querySelector('.auth-tabs');
+    const authTabs = Array.from(document.querySelectorAll('.auth-tab'));
+    const signupForm = document.getElementById('signupForm');
+    const loginForm = document.getElementById('loginForm');
+    const authHeading = document.getElementById('authHeading');
+    const authSubtext = document.getElementById('authSubtext');
+    const switchPrompt = document.getElementById('switchPrompt');
+
+    const pill = document.createElement('span');
+    pill.className = 'anim-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    tabsContainer.prepend(pill);
+
+    function positionPill(target, immediate) {
+      if (!target) return;
+      const cRect = tabsContainer.getBoundingClientRect();
+      const tRect = target.getBoundingClientRect();
+      if (immediate) pill.style.transition = 'none';
+      pill.style.width = tRect.width + 'px';
+      pill.style.height = tRect.height + 'px';
+      pill.style.transform = `translate3d(${tRect.left - cRect.left}px, ${tRect.top - cRect.top}px, 0)`;
+      pill.style.opacity = '1';
+      if (immediate) { pill.offsetHeight; pill.style.transition = ''; }
+    }
+
+    function setMode(mode) {
+      const isSignup = mode !== 'login';
+      authTabs.forEach(tab => tab.setAttribute('aria-selected', String(tab.dataset.mode === (isSignup ? 'signup' : 'login'))));
+      signupForm.hidden = !isSignup;
+      loginForm.hidden = isSignup;
+      authHeading.textContent = isSignup ? 'Sign up to enter.' : 'Welcome back.';
+      authSubtext.textContent = isSignup
+        ? 'Join with your details below to unlock the Vintage Cafe front page and full live menu.'
+        : 'Sign in with your registered email and password to continue to Vintage Cafe.';
+      switchPrompt.innerHTML = isSignup
+        ? 'Already have an account? <button type="button" id="quickSwitchBtn">Sign in here</button>'
+        : 'New to Vintage Cafe? <button type="button" id="quickSwitchBtn">Create an account</button>';
+      document.getElementById('quickSwitchBtn').addEventListener('click', () => setMode(isSignup ? 'login' : 'signup'));
+      const activeTab = authTabs.find(t => t.dataset.mode === (isSignup ? 'signup' : 'login'));
+      requestAnimationFrame(() => positionPill(activeTab, false));
+    }
+
+    authTabs.forEach(tab => tab.addEventListener('click', () => setMode(tab.dataset.mode)));
+    document.getElementById('quickSwitchBtn').addEventListener('click', () => setMode('login'));
+    window.addEventListener('resize', () => {
+      const activeTab = authTabs.find(t => t.getAttribute('aria-selected') === 'true');
+      positionPill(activeTab, true);
+    });
+    requestAnimationFrame(() => positionPill(authTabs[0], true));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => positionPill(authTabs.find(t => t.getAttribute('aria-selected') === 'true'), true));
+    }
+    if (window.location.pathname.startsWith('/login')) setMode('login');
+
+    document.querySelectorAll('.pw-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.toggleFor);
+        if (!input) return;
+        const nextType = input.type === 'password' ? 'text' : 'password';
+        input.type = nextType;
+        btn.setAttribute('aria-label', nextType === 'password' ? 'Show password' : 'Hide password');
+      });
+    });
+
+    function clearSignupErrors() {
+      document.getElementById('signupBanner').classList.remove('visible');
+      document.getElementById('signupBanner').textContent = '';
+      [
+        ['suName', 'errSuName'],
+        ['suEmail', 'errSuEmail'],
+        ['suPhone', 'errSuPhone'],
+        ['suPassword', 'errSuPassword']
+      ].forEach(([inId, errId]) => {
+        document.getElementById(inId).classList.remove('invalid');
+        document.getElementById(errId).textContent = '';
+      });
+    }
+
+    function applySignupErrors(errors, fallbackMsg) {
+      const map = { fullName: ['suName', 'errSuName'], email: ['suEmail', 'errSuEmail'], phone: ['suPhone', 'errSuPhone'], password: ['suPassword', 'errSuPassword'] };
+      let hasFieldErr = false;
+      if (errors && typeof errors === 'object') {
+        Object.entries(errors).forEach(([key, msg]) => {
+          const pair = map[key];
+          if (pair) {
+            document.getElementById(pair[0]).classList.add('invalid');
+            document.getElementById(pair[1]).textContent = msg;
+            hasFieldErr = true;
+          }
+        });
+      }
+      if (fallbackMsg && (!hasFieldErr || errors?.email?.includes('already'))) {
+        const banner = document.getElementById('signupBanner');
+        banner.textContent = fallbackMsg;
+        banner.classList.add('visible');
+      }
+    }
+
+    signupForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      clearSignupErrors();
+      const fullName = document.getElementById('suName').value.trim();
+      const email = document.getElementById('suEmail').value.trim();
+      const phone = document.getElementById('suPhone').value.trim();
+      const password = document.getElementById('suPassword').value;
+
+      const clientErrors = {};
+      if (fullName.length < 2) clientErrors.fullName = 'Please enter your full name (at least 2 characters).';
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) clientErrors.email = 'Please enter a valid email address.';
+      if (password.length < 6) clientErrors.password = 'Password must be at least 6 characters long.';
+      if (Object.keys(clientErrors).length) {
+        applySignupErrors(clientErrors);
+        return;
+      }
+
+      const btn = document.getElementById('signupSubmitBtn');
+      const label = btn.querySelector('.btn-label');
+      btn.disabled = true;
+      label.textContent = 'Creating account...';
+
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, email, phone, password, next: safeNext })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          applySignupErrors(data.errors, data.error || 'Could not create account.');
+          if (res.status === 409) {
+            document.getElementById('liEmail').value = email;
+          }
+          return;
+        }
+        window.location.assign(data.redirect || safeNext);
+      } catch (err) {
+        applySignupErrors(null, 'Network error while creating your account. Please try again.');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Create Account & Enter Cafe';
+      }
+    });
+
+    loginForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const banner = document.getElementById('loginBanner');
+      banner.classList.remove('visible');
+      banner.textContent = '';
+
+      const email = document.getElementById('liEmail').value.trim();
+      const password = document.getElementById('liPassword').value;
+      if (!email || !password) {
+        banner.textContent = 'Please enter both your email and password.';
+        banner.classList.add('visible');
+        return;
+      }
+
+      const btn = document.getElementById('loginSubmitBtn');
+      const label = btn.querySelector('.btn-label');
+      btn.disabled = true;
+      label.textContent = 'Signing in...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, next: safeNext })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          banner.textContent = data.error || 'Invalid email or password.';
+          banner.classList.add('visible');
+          return;
+        }
+        window.location.assign(data.redirect || safeNext);
+      } catch (err) {
+        banner.textContent = 'Network error while signing in. Please try again.';
+        banner.classList.add('visible');
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Sign In & Enter Cafe';
+      }
+    });
+
+    const skipBtn = document.getElementById('skipAuthBtn');
+    if (skipBtn) {
+      skipBtn.addEventListener('click', async () => {
+        skipBtn.disabled = true;
+        try {
+          const res = await fetch('/api/auth/guest', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ next: safeNext })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            window.location.assign(data.redirect || safeNext);
+            return;
+          }
+        } catch (err) {}
+        skipBtn.disabled = false;
+      });
+    }
+  </script>
+</body>
+</html>

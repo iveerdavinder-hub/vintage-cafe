@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#17120f">
+  <title>Staff Admin | Vintage Cafe Data &amp; Bookings</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --ink:#17120f;--surface:#201914;--surface-2:#282019;--paper:#f4eee4;--muted:#a99c8c;
+      --gold:#bd9862;--gold-soft:rgba(189,152,98,.14);--line:rgba(244,238,228,.14);
+      --ok:#7fbf8c;--warn:#d7a85b;--danger:#e07e70;--info:#8bb3d6;
+      --sans:'DM Sans',Arial,sans-serif;--mono:'JetBrains Mono',monospace;
+      --sidebar-w:264px
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:14px;line-height:1.5;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font:inherit}
+    .admin-shell{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:100dvh}
+    .admin-sidebar{position:sticky;top:0;height:100dvh;overflow-y:auto;background:#1a1410;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:20px;z-index:60}
+    .sidebar-top{display:flex;flex-direction:column;gap:20px}
+    .scroll-blur-mask{position:fixed;left:0;top:0;width:100%;height:96px;pointer-events:none;z-index:35;background:rgba(23,18,15,.72);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);-webkit-mask-image:linear-gradient(to bottom,black,transparent);mask-image:linear-gradient(to bottom,black,transparent);opacity:0;transition:opacity .28s ease}
+    .scroll-progress-wrap{position:fixed;left:0;top:0;width:100%;height:2px;pointer-events:none;z-index:45;overflow:hidden}
+    .scroll-progress-track{position:absolute;inset:0;background:#111111}
+    .scroll-progress-bar{position:absolute;inset:0;transform-origin:left center;transform:scaleX(0);will-change:transform;background:linear-gradient(to right,rgba(255,255,255,0),#ffffff 75%,#ffffff 100%)}
+    .brand-wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+    .brand-title{font-weight:700;font-size:16px;letter-spacing:.08em;text-transform:uppercase}
+    .brand-sub{font-family:var(--mono);font-size:10px;color:var(--gold);padding:3px 7px;border:1px solid rgba(189,152,98,.4);letter-spacing:.08em}
+    .sidebar-label{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding:0 6px;margin-bottom:8px}
+    .view-nav{display:flex;flex-direction:column;gap:6px;width:100%}
+    .view-btn{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;transition:.2s;text-align:left}
+    .view-btn-label{display:inline-flex;align-items:center;gap:9px;min-width:0}
+    .view-btn-icon{width:15px;height:15px;flex-shrink:0;opacity:.75}
+    .view-btn:hover{background:rgba(244,238,228,.04);border-color:rgba(244,238,228,.12);color:var(--paper)}
+    .view-btn[aria-selected="true"]{background:var(--gold-soft);border-color:rgba(189,152,98,.5);color:var(--gold);font-weight:600}
+    .view-btn[aria-selected="true"]:before{content:"";position:absolute;left:-1px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--gold)}
+    .view-btn[aria-selected="true"] .view-btn-icon{opacity:1;color:var(--gold)}
+    .sidebar-actions{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+    .sidebar-actions .glow-wrap,.sidebar-actions .glow-btn{width:100%;justify-content:space-between}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border:1px solid var(--line);background:transparent;color:var(--paper);font-size:12px;font-weight:500;letter-spacing:.04em;cursor:pointer;transition:all .2s cubic-bezier(.16,1,.3,1)}
+    .btn:hover{border-color:var(--gold);color:var(--gold)}
+    .btn:active{transform:translateY(-1px) scale(.98)}
+    .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+    .btn.primary:hover{background:#d4b88f;border-color:#d4b88f;color:var(--ink)}
+    .btn.sm{padding:6px 10px;font-size:11px}
+    .btn.danger{border-color:rgba(224,126,112,.45);color:var(--danger)}
+    .btn.danger:hover{background:rgba(224,126,112,.15);border-color:var(--danger)}
+    .btn[disabled]{opacity:.55;cursor:wait}
+    .glow-wrap{position:relative;display:inline-flex;align-items:center;vertical-align:middle}
+    .glow-wrap.is-hidden,.glow-wrap:has(> [style*="display:none"]),.glow-wrap:has(> [style*="display: none"]){display:none!important}
+    .glow-effect{pointer-events:none;position:absolute;inset:0;border-radius:8px;z-index:0;transform:scale(.9);filter:blur(12px);opacity:.82;background-image:linear-gradient(120deg,#FF5733,#33FF57,#3357FF,#F1C40F,#FF5733);background-size:300% 300%;animation:glowColorShift 3s ease infinite alternate;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .3s ease}
+    .glow-wrap:hover .glow-effect,.glow-wrap:focus-within .glow-effect{transform:scale(.96);opacity:1}
+    @keyframes glowColorShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 100%}}
+    .glow-btn{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:6px;background:#09090b;color:#fafafa;border:0;outline:1px solid rgba(255,242,242,.12);padding:8px 13px;font-size:13px;font-weight:500;letter-spacing:.01em;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),outline-color .25s,color .25s}
+    .glow-btn:hover{background:#09090b;color:#ffffff;outline-color:rgba(255,242,242,.34)}
+    .glow-btn.is-active{outline:1.5px solid var(--gold);color:var(--gold)}
+    .glow-btn:active{transform:translateY(-1px) scale(.98)}
+    .glow-btn[disabled]{opacity:.55;cursor:wait}
+    .glow-btn svg.glow-arrow{width:16px;height:16px;flex-shrink:0;transition:transform .25s cubic-bezier(.16,1,.3,1)}
+    .glow-btn:hover svg.glow-arrow{transform:translateX(2px)}
+    @media(prefers-reduced-motion:reduce){.glow-effect{animation:none}}
+
+    .wrap{width:100%;padding:28px 34px 64px;min-width:0}
+    .view-pane{display:none}
+    .view-pane.active{display:block}
+    .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+    .page-head h1{margin:0;font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1.1}
+    .page-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
+    .sync-note{font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+    .metrics{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px}
+    .metric{padding:20px 22px;border-right:1px solid var(--line)}
+    .metric:last-child{border-right:0}
+    .metric-label{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}
+    .metric-val{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:28px;font-weight:300;color:var(--paper);font-variant-numeric:tabular-nums;line-height:1.1}
+    .metric-icon{width:13px;height:13px;fill:transparent;stroke:var(--gold);stroke-width:1.3;flex-shrink:0}
+    .anim-num{display:inline-flex;align-items:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+    .metric-sub{font-size:11px;color:var(--gold);margin-top:6px;line-height:1.5}
+    .nav-count,.tab-count{display:inline-flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;margin-left:6px;padding:1px 6px;border:1px solid rgba(244,238,228,.16);color:var(--paper);opacity:.85}
+    .view-btn[aria-selected="true"] .nav-count,.tab[aria-selected="true"] .tab-count{border-color:rgba(189,152,98,.48);color:var(--gold)}
+
+    .slot-strip{margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+    .strip-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+    .strip-head small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+    .strip-head span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+    .slots-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+    .slot-pill{padding:10px 12px;border:1px solid var(--line);background:rgba(244,238,228,.02);display:flex;flex-direction:column;gap:4px}
+    .slot-pill strong{font-family:var(--mono);font-size:12px;font-weight:500}
+    .slot-pill span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+    .slot-pill.busy{border-color:rgba(215,168,91,.5)}
+    .slot-pill.busy span{color:var(--warn)}
+    .slot-pill.full{border-color:rgba(224,126,112,.55)}
+    .slot-pill.full span{color:var(--danger)}
+
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap}
+    .tab{padding:8px 13px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:.2s}
+    .tab:hover{border-color:var(--gold);color:var(--paper)}
+    .tab[aria-selected="true"]{background:var(--gold-soft);border-color:var(--gold);color:var(--gold);font-weight:600}
+    .filters{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .input{background:rgba(244,238,228,.04);border:1px solid var(--line);color:var(--paper);padding:9px 12px;font-size:13px;outline:none}
+    .input:focus{border-color:var(--gold)}
+    .input.mono{font-family:var(--mono);font-size:12px}
+
+    .banner{padding:12px 16px;border:1px solid rgba(224,126,112,.5);background:rgba(224,126,112,.1);color:var(--danger);font-size:13px;margin-bottom:16px;display:none}
+    .banner.ok{border-color:rgba(127,191,140,.5);background:rgba(127,191,140,.1);color:var(--ok)}
+    .banner.show{display:block}
+
+    .table-wrap{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    table{width:100%;border-collapse:collapse;text-align:left}
+    th{padding:13px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+    td{padding:15px 12px;border-bottom:1px solid rgba(244,238,228,.08);vertical-align:top;font-size:13px}
+    tr:last-child td{border-bottom:0}
+    tr:hover td{background:rgba(244,238,228,.02)}
+    .mono{font-family:var(--mono);font-size:12px}
+    .guest-name{font-weight:600;color:var(--paper)}
+    .guest-phone{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:2px}
+    .notes-cell{max-width:250px;color:#cfc3b4;font-size:12px;line-height:1.5}
+    .status-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;border:1px solid}
+    .status-confirmed,.status-served{color:var(--ok);border-color:rgba(127,191,140,.4);background:rgba(127,191,140,.08)}
+    .status-seated,.status-preparing{color:var(--info);border-color:rgba(139,179,214,.4);background:rgba(139,179,214,.08)}
+    .status-pending{color:var(--warn);border-color:rgba(215,168,91,.45);background:rgba(215,168,91,.08)}
+    .status-completed{color:var(--muted);border-color:rgba(169,156,140,.35);background:rgba(169,156,140,.06)}
+    .status-cancelled{color:var(--danger);border-color:rgba(224,126,112,.4);background:rgba(224,126,112,.08)}
+    .status-available{color:var(--ok);border-color:rgba(127,191,140,.4);background:rgba(127,191,140,.08)}
+    .status-hidden{color:var(--muted);border-color:rgba(169,156,140,.35);background:rgba(169,156,140,.06)}
+    .menu-row-title{display:flex;align-items:center;gap:12px}
+    .menu-thumb-sm{width:46px;height:46px;object-fit:cover;border-radius:6px;border:1px solid rgba(244,238,228,.16);background:#17120f;flex-shrink:0}
+    .row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+    .skeleton-row{display:grid;grid-template-columns:100px 140px 1.2fr 90px 1fr 110px 180px;gap:14px;padding:16px 12px;border-bottom:1px solid rgba(244,238,228,.08)}
+    .skel{height:16px;background:rgba(244,238,228,.08);animation:pulse 1.3s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.4}50%{opacity:.85}}
+
+    .empty-state{padding:52px 20px;text-align:center}
+    .empty-state h3{margin:0 0 8px;font-size:18px;font-weight:600}
+    .empty-state p{margin:0 0 18px;color:var(--muted);font-size:13px}
+
+    .backup-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid var(--line)}
+
+    .modal{position:fixed;top:0;right:0;bottom:0;left:var(--sidebar-w);z-index:50;background:rgba(15,11,8,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+    .modal.open{display:flex}
+    .modal-dialog{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--line);padding:28px;position:relative}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+    .modal-head h2{margin:0;font-size:20px;font-weight:600}
+    .form-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 16px}
+    .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .field.full{grid-column:1 / -1}
+    .field label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold)}
+    .field select option{background:#17120f;color:var(--paper)}
+    .field textarea{min-height:76px;resize:vertical}
+    .field-error{font-size:11px;color:var(--danger);min-height:14px}
+    .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;flex-wrap:wrap}
+    .info-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+    .info-kpi{padding:16px 18px;border:1px solid var(--line);background:rgba(244,238,228,.025);border-radius:8px}
+    .info-kpi small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin-bottom:6px}
+    .info-kpi strong{font-family:var(--mono);font-size:22px;font-weight:500;color:var(--paper)}
+    .info-subhead{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--gold);margin:0 0 12px}
+    .info-list{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+    .info-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;border:1px solid rgba(244,238,228,.12);background:rgba(255,255,255,.02);border-radius:8px;font-size:13px}
+    .info-row-left{display:flex;align-items:center;gap:14px;min-width:0}
+    .info-row-left strong{color:var(--paper);display:block;margin-bottom:2px}
+    .info-row-left span{color:var(--muted);font-size:12px;display:block;line-height:1.5}
+    .info-row-right{text-align:right;flex-shrink:0;font-family:var(--mono);font-size:11px;color:var(--gold)}
+    .live-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .live-menu-card{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px;border:1px solid rgba(244,238,228,.12);background:rgba(255,255,255,.02);border-radius:8px}
+    .live-menu-card .menu-thumb-sm{width:64px;height:64px}
+    .live-menu-desc{font-size:12px;color:#cfc3b4;margin:4px 0 6px;line-height:1.55}
+    @media(max-width:960px){.live-menu-grid{grid-template-columns:1fr}}
+
+    @media(max-width:1120px){
+      .metrics{grid-template-columns:repeat(2,1fr)}
+      .metric:nth-child(2){border-right:0}
+      .metric:nth-child(1),.metric:nth-child(2){border-bottom:1px solid var(--line)}
+      .slots-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+      thead{display:none}
+      table,tbody,tr,td{display:block;width:100%}
+      tr{padding:14px 0;border-bottom:1px solid var(--line)}
+      td{padding:5px 0;border-bottom:0}
+      td[data-label]:before{content:attr(data-label) " ";display:inline-block;min-width:88px;font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+      .notes-cell{max-width:none}
+      .skeleton-row{grid-template-columns:1fr 1fr}
+    }
+    @media(max-width:1020px){
+      :root{--sidebar-w:216px}
+      .admin-sidebar{padding:18px 12px}
+      .wrap{padding:22px 20px 56px}
+      .info-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .form-grid{grid-template-columns:1fr}
+      .slots-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:600px){
+      :root{--sidebar-w:0px}
+      .admin-shell{grid-template-columns:1fr}
+      .admin-sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px 5vw;gap:14px}
+      .metrics{grid-template-columns:1fr}
+      .metric{border-right:0!important;border-bottom:1px solid var(--line)}
+      .metric:last-child{border-bottom:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-blur-mask" id="scrollBlurMask" aria-hidden="true"></div>
+  <div class="scroll-progress-wrap" aria-hidden="true">
+    <div class="scroll-progress-track"></div>
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div class="sidebar-top">
+        <div class="brand-wrap">
+          <a class="brand-title" href="/">Vintage Cafe</a>
+          <span class="brand-sub">STAFF ADMIN</span>
+        </div>
+        <div>
+          <div class="sidebar-label">Sections</div>
+          <nav class="view-nav" aria-label="Admin sections">
+            <button type="button" class="view-btn" data-view="reservations" aria-selected="true">
+              <span class="view-btn-label"><svg class="view-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Reservations</span>
+              <span class="nav-count" id="navResCount">0</span>
+            </button>
+            <button type="button" class="view-btn" data-view="orders" aria-selected="false">
+              <span class="view-btn-label"><svg class="view-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>Orders</span>
+              <span class="nav-count" id="navOrdCount">0</span>
+            </button>
+            <button type="button" class="view-btn" data-view="menu" aria-selected="false">
+              <span class="view-btn-label"><svg class="view-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h12"/></svg>Menu</span>
+              <span class="nav-count" id="navMenuCount">0</span>
+            </button>
+            <button type="button" class="view-btn" data-view="database" aria-selected="false">
+              <span class="view-btn-label"><svg class="view-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Database &amp; Backups</span>
+              <span class="nav-count" id="navSnapCount">0</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="sidebar-actions">
+        <div class="sidebar-label" style="margin-bottom:0">Actions</div>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="viewSiteBtn"><span>View Site</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="liveMenuBtn"><span>Live Menu</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="quickSaveDbBtn"><span>Save DB Snapshot</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="primaryActionBtn"><span id="primaryActionLabel">+ New Booking</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+      </div>
+    </aside>
+
+    <main class="wrap">
+    <div class="banner" id="statusBanner" role="status"></div>
+
+    <!-- LIVE OVERVIEW METRICS -->
+    <section class="metrics" aria-label="Live cafe overview">
+      <div class="metric">
+        <div class="metric-label">Customers Arrived</div>
+        <div class="metric-val">
+          <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+          <span class="anim-num" id="statArrived">0</span>
+        </div>
+        <div class="metric-sub"><span class="anim-num" id="statSeatedNow">0</span> seated (<span class="anim-num" id="statSeatedGuests">0</span> guests) · <span class="anim-num" id="statCompletedRes">0</span> completed</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Table Bookings</div>
+        <div class="metric-val">
+          <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+          <span class="anim-num" id="statBookings">0</span>
+        </div>
+        <div class="metric-sub"><span class="anim-num" id="statConfirmed">0</span> confirmed · <span class="anim-num" id="statGuests">0</span> active guests · <span class="anim-num" id="statCancelledRes">0</span> cancelled</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Cafe Orders</div>
+        <div class="metric-val">
+          <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+          <span class="anim-num" id="statOrders">0</span>
+        </div>
+        <div class="metric-sub"><span class="anim-num" id="statOrdPending">0</span> pending · <span class="anim-num" id="statOrdActive">0</span> active · <span class="anim-num" id="statOrdCompleted">0</span> completed</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Order Revenue</div>
+        <div class="metric-val">
+          <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+          <span class="anim-num" id="statRevenue">₹0</span>
+        </div>
+        <div class="metric-sub"><span class="anim-num" id="statTotalDbRecords">0</span> DB records · <span class="anim-num" id="statOrdCancelled">0</span> cancelled</div>
+      </div>
+    </section>
+
+    <!-- RESERVATIONS VIEW -->
+    <div class="view-pane active" id="view-reservations">
+      <div class="page-head">
+        <div>
+          <h1>Table Reservations</h1>
+          <p>Live bookings from <span class="mono">reservations.db</span> · Patiala Gate, Sangrur</p>
+        </div>
+        <div class="sync-note" id="syncStatus">Loading bookings...</div>
+      </div>
+
+      <section class="slot-strip" aria-label="Slot capacity">
+        <div class="strip-head">
+          <small>Slot Load</small>
+          <span id="slotDateLabel">—</span>
+        </div>
+        <div class="slots-row" id="slotsRow"></div>
+      </section>
+
+      <section class="toolbar" aria-label="Filter reservations">
+        <div class="tabs" id="resStatusTabs" role="tablist" aria-label="Filter by status">
+          <button type="button" class="tab" role="tab" data-status="" aria-selected="true">All<span class="tab-count" id="tabResAll">0</span></button>
+          <button type="button" class="tab" role="tab" data-status="confirmed" aria-selected="false">Confirmed<span class="tab-count" id="tabResConfirmed">0</span></button>
+          <button type="button" class="tab" role="tab" data-status="seated" aria-selected="false">Seated<span class="tab-count" id="tabResSeated">0</span></button>
+          <button type="button" class="tab" role="tab" data-status="completed" aria-selected="false">Completed<span class="tab-count" id="tabResCompleted">0</span></button>
+          <button type="button" class="tab" role="tab" data-status="cancelled" aria-selected="false">Cancelled<span class="tab-count" id="tabResCancelled">0</span></button>
+        </div>
+        <div class="filters">
+          <input type="search" class="input" id="searchInput" placeholder="Search ref, name, or phone..." aria-label="Search reservations">
+          <input type="date" class="input mono" id="dateFilter" aria-label="Filter by date">
+          <button type="button" class="btn sm" id="todayBtn">Today</button>
+          <button type="button" class="btn sm" id="allDatesBtn">All Dates</button>
+          <button type="button" class="btn sm" id="exportCsvBtn">Export CSV</button>
+          <button type="button" class="btn sm" id="refreshBtn">Refresh</button>
+        </div>
+      </section>
+
+      <section class="table-wrap" aria-label="Reservations table">
+        <div id="loadingSkeleton">
+          <div class="skeleton-row"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+          <div class="skeleton-row"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+        </div>
+
+        <table id="resTable" style="display:none">
+          <thead>
+            <tr>
+              <th>Reference</th>
+              <th>Date &amp; Time</th>
+              <th>Guest</th>
+              <th>Party</th>
+              <th>Notes</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="resBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="emptyState" style="display:none">
+          <h3>No matching reservations</h3>
+          <p>Try clearing your date or status filter, or create a walk-in / phone booking.</p>
+          <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="emptyResetBtn">Show All Bookings <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ORDERS VIEW -->
+    <div class="view-pane" id="view-orders">
+      <div class="page-head">
+        <div>
+          <h1>Cafe Orders</h1>
+          <p>Dine-in and takeaway orders stored in <span class="mono">reservations.db</span></p>
+        </div>
+        <div class="sync-note" id="ordSyncStatus">—</div>
+      </div>
+
+      <section class="toolbar" aria-label="Filter orders">
+        <div class="tabs" id="ordStatusTabs" role="tablist" aria-label="Filter orders by status">
+          <button type="button" class="tab" role="tab" data-ostatus="" aria-selected="true">All<span class="tab-count" id="tabOrdAll">0</span></button>
+          <button type="button" class="tab" role="tab" data-ostatus="pending" aria-selected="false">Pending<span class="tab-count" id="tabOrdPending">0</span></button>
+          <button type="button" class="tab" role="tab" data-ostatus="preparing" aria-selected="false">Preparing<span class="tab-count" id="tabOrdPreparing">0</span></button>
+          <button type="button" class="tab" role="tab" data-ostatus="served" aria-selected="false">Served<span class="tab-count" id="tabOrdServed">0</span></button>
+          <button type="button" class="tab" role="tab" data-ostatus="completed" aria-selected="false">Completed<span class="tab-count" id="tabOrdCompleted">0</span></button>
+          <button type="button" class="tab" role="tab" data-ostatus="cancelled" aria-selected="false">Cancelled<span class="tab-count" id="tabOrdCancelled">0</span></button>
+        </div>
+        <div class="filters">
+          <input type="search" class="input" id="ordSearchInput" placeholder="Search ORD-XXXX, guest, items..." aria-label="Search orders">
+          <button type="button" class="btn sm" id="exportOrdCsvBtn">Export CSV</button>
+          <button type="button" class="btn sm" id="ordRefreshBtn">Refresh</button>
+        </div>
+      </section>
+
+      <section class="table-wrap" aria-label="Orders table">
+        <table id="ordTable" style="display:none">
+          <thead>
+            <tr>
+              <th>Order Ref</th>
+              <th>Type &amp; Table</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ordBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="ordEmptyState" style="display:none">
+          <h3>No orders recorded</h3>
+          <p>Record dine-in or takeaway orders here to save them in the database.</p>
+          <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="emptyNewOrderBtn">+ New Order <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- MENU VIEW -->
+    <div class="view-pane" id="view-menu">
+      <div class="page-head">
+        <div>
+          <h1>Cafe Menu</h1>
+          <p>Live menu items stored in <span class="mono">reservations.db</span> and shown in the website Menu section</p>
+        </div>
+        <div class="sync-note" id="menuSyncStatus">—</div>
+      </div>
+
+      <section class="toolbar" aria-label="Filter menu items">
+        <div class="tabs" id="menuCatTabs" role="tablist" aria-label="Filter menu by category">
+          <button type="button" class="tab" role="tab" data-mcat="" aria-selected="true">All<span class="tab-count" id="tabMenuAll">0</span></button>
+          <button type="button" class="tab" role="tab" data-mcat="plates" aria-selected="false">Plates &amp; Bakes<span class="tab-count" id="tabMenuPlates">0</span></button>
+          <button type="button" class="tab" role="tab" data-mcat="drinks" aria-selected="false">Coffee &amp; Drinks<span class="tab-count" id="tabMenuDrinks">0</span></button>
+          <button type="button" class="tab" role="tab" data-mcat="celebrations" aria-selected="false">Celebrations<span class="tab-count" id="tabMenuCelebrations">0</span></button>
+        </div>
+        <div class="filters">
+          <input type="search" class="input" id="menuSearchInput" placeholder="Search MNU-XXXX, dish, tag..." aria-label="Search menu items">
+          <button type="button" class="btn sm" id="exportMenuCsvBtn">Export CSV</button>
+          <button type="button" class="btn sm" id="menuRefreshBtn">Refresh</button>
+        </div>
+      </section>
+
+      <section class="table-wrap" aria-label="Menu items table">
+        <table id="menuTable" style="display:none">
+          <thead>
+            <tr>
+              <th>Ref</th>
+              <th>Dish / Drink</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th>Price Display</th>
+              <th>Visibility</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menuBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="menuEmptyState" style="display:none">
+          <h3>No menu items found</h3>
+          <p>Add dishes, cold coffees, or celebration setups to display them live on the website.</p>
+          <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="emptyNewMenuBtn">+ New Menu Item <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        </div>
+      </section>
+    </div>
+
+    <!-- DATABASE & BACKUPS VIEW -->
+    <div class="view-pane" id="view-database">
+      <div class="page-head">
+        <div>
+          <h1>Database &amp; Backups</h1>
+          <p>Save, download, and restore all reservations, orders, and business data</p>
+        </div>
+        <div class="sync-note" id="dbSyncStatus">—</div>
+      </div>
+
+      <section class="metrics" aria-label="Database summary">
+        <div class="metric">
+          <div class="metric-label">Database File</div>
+          <div class="metric-val mono" style="font-size:18px;padding-top:6px" id="dbFileName">reservations.db</div>
+          <div class="metric-sub"><span class="anim-num" id="dbFileSize">0 KB</span> · <span class="anim-num" id="dbMenuCount">0</span> menu items</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Saved Reservations</div>
+          <div class="metric-val">
+            <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+            <span class="anim-num" id="dbResCount">0</span>
+          </div>
+          <div class="metric-sub">In SQLite table</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Saved Orders</div>
+          <div class="metric-val">
+            <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+            <span class="anim-num" id="dbOrdCount">0</span>
+          </div>
+          <div class="metric-sub">In SQLite table</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Saved Snapshots</div>
+          <div class="metric-val">
+            <svg class="metric-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path></svg>
+            <span class="anim-num" id="dbSnapCount">0</span>
+          </div>
+          <div class="metric-sub">Stored in backups/</div>
+        </div>
+      </section>
+
+      <div class="backup-actions">
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="button" class="glow-btn" id="saveSnapshotBtn">Save Database Snapshot (.db + .json) <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><a class="glow-btn" href="/api/backup/db">Download SQLite (.db) <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></span>
+        <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><a class="glow-btn" href="/api/backup/json">Download All Data (.json) <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a></span>
+        <button type="button" class="btn" id="refreshBackupsBtn">Refresh List</button>
+      </div>
+
+      <section class="table-wrap" aria-label="Saved database backups">
+        <table id="backupTable" style="display:none">
+          <thead>
+            <tr>
+              <th>Backup File</th>
+              <th>Format</th>
+              <th>Size</th>
+              <th>Saved At (UTC)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="backupBody"></tbody>
+        </table>
+
+        <div class="empty-state" id="backupEmptyState" style="display:none">
+          <h3>No snapshots saved yet</h3>
+          <p>Click “Save Database Snapshot” to store a consistent SQLite + JSON backup on disk.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW SITE FULL-PAGE PANEL -->
+    <div class="view-pane" id="view-site">
+      <div class="page-head">
+        <div>
+          <h1>Vintage Cafe Website</h1>
+          <p>Live public routes &amp; guest experience · 6RQW+4PW, Patiala Gate, Sangrur</p>
+        </div>
+        <div class="filters">
+          <a class="btn primary" href="/" target="_blank" rel="noopener">Open Front Page ↗</a>
+          <a class="btn" href="/signup" target="_blank" rel="noopener">Open Signup Gate ↗</a>
+        </div>
+      </div>
+      <div class="info-kpis" id="siteOverviewKpis"></div>
+      <h3 class="info-subhead">Live Website Routes &amp; Highlights</h3>
+      <div class="info-list">
+        <div class="info-row">
+          <div class="info-row-left"><div><strong>Guest Signup &amp; Skip Gate</strong><span>First-time visitors open /signup to create an account, sign in, or click Skip to browse as a guest.</span></div></div>
+          <div class="info-row-right">/signup</div>
+        </div>
+        <div class="info-row">
+          <div class="info-row-left"><div><strong>Front Page Experience</strong><span>Full-Screen Image Expansion hero, editorial reviews, sticky 8-photo horizontal gallery, and Sangrur Google Map.</span></div></div>
+          <div class="info-row-right">/</div>
+        </div>
+        <div class="info-row">
+          <div class="info-row-left"><div><strong>Dedicated Full Menu Page</strong><span>Guests browse all live kitchen plates, pure-milk cold coffees, and celebration packages synced from reservations.db.</span></div></div>
+          <div class="info-row-right">/menu</div>
+        </div>
+        <div class="info-row">
+          <div class="info-row-left"><div><strong>Dine-in Service &amp; Hours</strong><span>6RQW+4PW, J P Colony, Patiala Gate, Sangrur 148001 · Listed daily close 8:00 PM.</span></div></div>
+          <div class="info-row-right">5.0 ★</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE MENU FULL-PAGE PANEL -->
+    <div class="view-pane" id="view-live-menu">
+      <div class="page-head">
+        <div>
+          <h1>Live Website Menu</h1>
+          <p>Items currently visible on <span class="mono">http://127.0.0.1:8000/menu</span></p>
+        </div>
+        <div class="filters">
+          <a class="btn" href="/menu" target="_blank" rel="noopener">Open /menu Page ↗</a>
+          <button type="button" class="btn primary" id="liveMenuAddBtn">+ New Menu Item</button>
+        </div>
+      </div>
+      <div class="info-kpis" id="liveMenuKpis"></div>
+      <h3 class="info-subhead" id="liveMenuListHead">Visible Dishes &amp; Drinks</h3>
+      <div class="live-menu-grid" id="liveMenuFullGrid"></div>
+    </div>
+  </main>
+  </div>
+
+  <!-- RESERVATION MODAL -->
+  <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="modalTitle">New Table Booking</h2>
+        <button type="button" class="btn sm" id="closeModalBtn" aria-label="Close modal">×</button>
+      </div>
+      <form id="adminForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="mGuests">Party Size</label>
+          <select class="input" id="mGuests" required>
+            <option value="2 Guests">2 Guests</option>
+            <option value="4 Guests">4 Guests</option>
+            <option value="6 Guests">6 Guests</option>
+            <option value="8+ Group">8+ Group</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mStatus">Status</label>
+          <select class="input" id="mStatus" required>
+            <option value="confirmed">Confirmed</option>
+            <option value="seated">Seated</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mDate">Date</label>
+          <input type="date" class="input mono" id="mDate" required>
+          <span class="field-error" id="errMDate"></span>
+        </div>
+        <div class="field">
+          <label for="mTime">Time Slot</label>
+          <select class="input mono" id="mTime" required>
+            <option value="12:00 PM">12:00 PM</option>
+            <option value="1:00 PM">1:00 PM</option>
+            <option value="2:30 PM">2:30 PM</option>
+            <option value="4:00 PM">4:00 PM</option>
+            <option value="5:30 PM">5:30 PM</option>
+            <option value="6:30 PM">6:30 PM</option>
+            <option value="7:15 PM">7:15 PM</option>
+          </select>
+          <span class="field-error" id="errMTime"></span>
+        </div>
+        <div class="field">
+          <label for="mName">Guest Name</label>
+          <input type="text" class="input" id="mName" placeholder="Harpreet Singh" required>
+          <span class="field-error" id="errMName"></span>
+        </div>
+        <div class="field">
+          <label for="mPhone">Phone Number</label>
+          <input type="tel" class="input mono" id="mPhone" placeholder="+91 98154 20384" required>
+          <span class="field-error" id="errMPhone"></span>
+        </div>
+        <div class="field full">
+          <label for="mNotes">Notes</label>
+          <textarea class="input" id="mNotes" placeholder="Walk-in table, birthday setup, or dietary note"></textarea>
+          <span class="field-error" id="errMForm"></span>
+        </div>
+        <div class="field full">
+          <div class="modal-foot">
+            <button type="button" class="btn" id="cancelModalBtn">Cancel</button>
+            <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="submit" class="glow-btn" id="saveModalBtn"><span id="saveModalLabel">Save Booking</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER MODAL -->
+  <div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="orderModalTitle">New Cafe Order</h2>
+        <button type="button" class="btn sm" id="closeOrderModalBtn" aria-label="Close order modal">×</button>
+      </div>
+      <form id="orderForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="oName">Customer Name</label>
+          <input type="text" class="input" id="oName" placeholder="Simran Kaur" required>
+          <span class="field-error" id="errOName"></span>
+        </div>
+        <div class="field">
+          <label for="oPhone">Phone (Optional)</label>
+          <input type="tel" class="input mono" id="oPhone" placeholder="+91 98765 43210">
+          <span class="field-error" id="errOPhone"></span>
+        </div>
+        <div class="field">
+          <label for="oType">Order Type</label>
+          <select class="input" id="oType">
+            <option value="Dine-in">Dine-in</option>
+            <option value="Takeaway">Takeaway</option>
+            <option value="Table Service">Table Service</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="oTable">Table / Ref (Optional)</label>
+          <input type="text" class="input mono" id="oTable" placeholder="Table 3 or VC-XXXX">
+        </div>
+        <div class="field">
+          <label for="oTotal">Total Amount (₹)</label>
+          <input type="number" step="0.01" min="0" class="input mono" id="oTotal" value="0">
+          <span class="field-error" id="errOTotal"></span>
+        </div>
+        <div class="field">
+          <label for="oStatus">Status</label>
+          <select class="input" id="oStatus">
+            <option value="pending">Pending</option>
+            <option value="preparing">Preparing</option>
+            <option value="served">Served</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="oItems">Ordered Items</label>
+          <textarea class="input" id="oItems" placeholder="2x Chocolate Cold Coffee, 1x Olive & Paneer Pizza" required></textarea>
+          <span class="field-error" id="errOItems"></span>
+        </div>
+        <div class="field full">
+          <label for="oNotes">Kitchen / Serving Notes</label>
+          <textarea class="input" id="oNotes" placeholder="Less sugar, extra oregano (optional)"></textarea>
+          <span class="field-error" id="errOForm"></span>
+        </div>
+          <div class="field full">
+          <div class="modal-foot">
+            <button type="button" class="btn" id="cancelOrderModalBtn">Cancel</button>
+            <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="submit" class="glow-btn" id="saveOrderBtn"><span id="saveOrderLabel">Save Order</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MENU ITEM MODAL -->
+  <div class="modal" id="menuModal" role="dialog" aria-modal="true" aria-labelledby="menuModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="menuModalTitle">New Menu Item</h2>
+        <button type="button" class="btn sm" id="closeMenuModalBtn" aria-label="Close menu modal">×</button>
+      </div>
+      <form id="menuForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="miName">Dish / Drink Name</label>
+          <input type="text" class="input" id="miName" placeholder="Olive &amp; Paneer Pizza" required>
+          <span class="field-error" id="errMiName"></span>
+        </div>
+        <div class="field">
+          <label for="miCategory">Category</label>
+          <select class="input" id="miCategory" required>
+            <option value="plates">Plates &amp; Bakes</option>
+            <option value="drinks">Coffee &amp; Drinks</option>
+            <option value="celebrations">Celebrations</option>
+          </select>
+          <span class="field-error" id="errMiCategory"></span>
+        </div>
+        <div class="field">
+          <label for="miTag">Highlight Tag</label>
+          <input type="text" class="input" id="miTag" placeholder="Freshly Baked">
+          <span class="field-error" id="errMiTag"></span>
+        </div>
+        <div class="field">
+          <label for="miPrice">Price / Display Label</label>
+          <input type="text" class="input" id="miPrice" placeholder="Pricing in-cafe or ₹180" value="Pricing in-cafe">
+          <span class="field-error" id="errMiPrice"></span>
+        </div>
+        <div class="field">
+          <label for="miImage">Photo Path or URL</label>
+          <input type="text" class="input mono" id="miImage" list="galleryPresets" placeholder="/assets/gallery/cheese-pizza.jpg">
+          <datalist id="galleryPresets">
+            <option value="/assets/gallery/cheese-pizza.jpg">Olive &amp; Paneer Pizza</option>
+            <option value="/assets/gallery/pizza-pull.jpg">Vegetable Cheese Pizza</option>
+            <option value="/assets/gallery/club-sandwich.jpg">Club Sandwich &amp; Ice Cream</option>
+            <option value="/assets/gallery/cold-coffee-duo.jpg">Chocolate-Swirl Cold Coffee</option>
+            <option value="/assets/gallery/iced-mocha.jpg">Iced Chocolate Coffee</option>
+            <option value="/assets/gallery/celebration-mocktails.jpg">Rose-Petal Mocktails</option>
+            <option value="/assets/gallery/celebration-table.jpg">Celebration Table Setup</option>
+            <option value="/assets/gallery/anniversary-setup.jpg">Anniversary Evening Table</option>
+          </datalist>
+          <span class="field-error" id="errMiImage"></span>
+        </div>
+        <div class="field">
+          <label for="miAvailable">Website Visibility</label>
+          <select class="input" id="miAvailable">
+            <option value="1">Visible on website</option>
+            <option value="0">Hidden from website</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="miDesc">Description</label>
+          <textarea class="input" id="miDesc" placeholder="Short description of ingredients or preparation"></textarea>
+          <span class="field-error" id="errMiForm"></span>
+        </div>
+        <div class="field full">
+          <div class="modal-foot">
+            <button type="button" class="btn" id="cancelMenuModalBtn">Cancel</button>
+            <span class="glow-wrap"><span class="glow-effect" aria-hidden="true"></span><button type="submit" class="glow-btn" id="saveMenuBtn"><span id="saveMenuLabel">Save Menu Item</span> <svg class="glow-arrow" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button></span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const now=new Date(), todayIso=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().split('T')[0];
+    let currentView='reservations';
+    let filterStatus='', filterDate='', searchTerm='', currentRows=[], editingRef=null, pendingDeleteRef=null;
+    let ordFilterStatus='', ordSearchTerm='', currentOrders=[], editingOrderRef=null, pendingDeleteOrderRef=null;
+    let menuFilterCat='', menuSearchTerm='', currentMenu=[], editingMenuRef=null, pendingDeleteMenuRef=null;
+    let pendingRestoreFile=null;
+    let lastResTotal=0, lastOrdTotal=0, lastMenuTotal=0;
+    const animCache=new Map();
+
+    function animateNumber(el, target, opts={}){
+      if(!el)return;
+      const duration=opts.duration??2000;
+      const decimals=opts.decimals??0;
+      const prefix=opts.prefix??'';
+      const suffix=opts.suffix??'';
+      const key=opts.key||el.id||null;
+      const to=Number(target)||0;
+      const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const format=(v)=>{
+        const fixed=decimals>0?Number(v).toFixed(decimals):String(Math.round(v));
+        const parts=fixed.split('.');
+        parts[0]=Number(parts[0]).toLocaleString('en-IN');
+        return prefix+parts.join('.')+suffix;
+      };
+      if(el._animRaf){cancelAnimationFrame(el._animRaf);el._animRaf=null;}
+      const from=typeof el._animVal==='number'?el._animVal:(key&&animCache.has(key)?animCache.get(key):0);
+      if(reduced||from===to){
+        el._animVal=to;
+        if(key)animCache.set(key,to);
+        el.textContent=format(to);
+        return;
+      }
+      const start=performance.now();
+      const k=6.5;
+      const norm=1-(1+k)*Math.exp(-k);
+      function tick(nowTs){
+        const p=Math.min(1,(nowTs-start)/duration);
+        const ease=p>=1?1:(1-(1+k*p)*Math.exp(-k*p))/norm;
+        const cur=from+(to-from)*ease;
+        el._animVal=cur;
+        if(key)animCache.set(key,cur);
+        el.textContent=format(cur);
+        if(p<1){
+          el._animRaf=requestAnimationFrame(tick);
+        }else{
+          el._animVal=to;
+          if(key)animCache.set(key,to);
+          el.textContent=format(to);
+          el._animRaf=null;
+        }
+      }
+      el._animRaf=requestAnimationFrame(tick);
+    }
+
+    function animateChildren(root){
+      if(!root)return;
+      root.querySelectorAll('[data-an-target]').forEach(el=>{
+        animateNumber(el,Number(el.dataset.anTarget||0),{
+          prefix:el.dataset.anPrefix||'',
+          suffix:el.dataset.anSuffix||'',
+          decimals:Number(el.dataset.anDecimals||0),
+          key:el.dataset.anKey||undefined
+        });
+      });
+    }
+
+    function updateCombinedDbCount(){
+      animateNumber(document.getElementById('statTotalDbRecords'),lastResTotal+lastOrdTotal+lastMenuTotal);
+    }
+
+    const statusBanner=document.getElementById('statusBanner');
+    function showBanner(msg, isOk){
+      if(!msg){statusBanner.className='banner';statusBanner.textContent='';return;}
+      statusBanner.textContent=msg;
+      statusBanner.className='banner show'+(isOk?' ok':'');
+    }
+
+    function esc(str){
+      const d=document.createElement('div');
+      d.textContent=str==null?'':String(str);
+      return d.innerHTML;
+    }
+
+    // View Switching
+    const viewBtns=document.querySelectorAll('.view-btn'), primaryActionBtn=document.getElementById('primaryActionBtn');
+    const viewSiteBtn=document.getElementById('viewSiteBtn'), liveMenuBtn=document.getElementById('liveMenuBtn');
+
+    function catLabel(cat){return (typeof CAT_LABELS!=='undefined'&&CAT_LABELS[cat])||cat||'House';}
+    function buildKpiStrip(cards){
+      return cards.map(c=>`<div class="info-kpi"><small>${esc(c.label)}</small><strong>${esc(c.val)}</strong></div>`).join('');
+    }
+
+    async function renderSiteView(){
+      const kpisEl=document.getElementById('siteOverviewKpis');
+      if(!kpisEl)return;
+      let dishes=lastMenuTotal||0;
+      try{
+        const r=await fetch('/api/backups');
+        if(r.ok){
+          const d=await r.json();
+          if(d.database&&typeof d.database.menuItems==='number')dishes=d.database.menuItems;
+        }
+      }catch(e){}
+      kpisEl.innerHTML=buildKpiStrip([
+        {label:'Front Page',val:'/'},
+        {label:'Menu Route',val:'/menu'},
+        {label:'Auth Gate',val:'/signup'},
+        {label:'Live Dishes',val:dishes}
+      ]);
+    }
+
+    async function renderLiveMenuView(){
+      await loadMenu();
+      const visibleItems=currentMenu.filter(m=>m.available);
+      const plates=currentMenu.filter(m=>m.category==='plates').length;
+      const drinks=currentMenu.filter(m=>m.category==='drinks').length;
+      const celebs=currentMenu.filter(m=>m.category==='celebrations').length;
+      const kpisEl=document.getElementById('liveMenuKpis');
+      const headEl=document.getElementById('liveMenuListHead');
+      const gridEl=document.getElementById('liveMenuFullGrid');
+      if(kpisEl){
+        kpisEl.innerHTML=buildKpiStrip([
+          {label:'Total Items',val:currentMenu.length},
+          {label:'Visible Live',val:visibleItems.length},
+          {label:'Plates & Drinks',val:plates+' / '+drinks},
+          {label:'Celebrations',val:celebs}
+        ]);
+      }
+      if(headEl)headEl.textContent=`Visible Dishes & Drinks (${visibleItems.length})`;
+      if(gridEl){
+        gridEl.innerHTML=visibleItems.length
+          ? visibleItems.map(m=>`<div class="live-menu-card"><div class="info-row-left">${m.imageUrl?`<img class="menu-thumb-sm" src="${esc(m.imageUrl)}" alt="${esc(m.name)}">`:''}<div><strong>${esc(m.name)}</strong><span>${esc(catLabel(m.category))}${m.tag?' · '+esc(m.tag):''}</span>${m.description?`<p class="live-menu-desc">${esc(m.description)}</p>`:''}<span class="mono" style="color:var(--gold)">${esc(m.priceLabel||'Pricing in-cafe')}</span></div></div><button type="button" class="btn sm" data-lm-edit="${esc(m.ref)}">Edit</button></div>`).join('')
+          : '<div class="empty-state" style="grid-column:1 / -1"><h3>No visible menu items</h3><p>Enable items in Menu or add a new dish.</p></div>';
+      }
+    }
+
+    function switchView(view){
+      currentView=view;
+      viewBtns.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===view)));
+      if(viewSiteBtn)viewSiteBtn.classList.toggle('is-active',view==='site');
+      if(liveMenuBtn)liveMenuBtn.classList.toggle('is-active',view==='live-menu');
+      document.querySelectorAll('.view-pane').forEach(p=>p.classList.toggle('active',p.id==='view-'+view));
+      const quickSave=document.getElementById('quickSaveDbBtn'), primaryLabel=document.getElementById('primaryActionLabel');
+      if(quickSave&&quickSave.parentElement)quickSave.parentElement.classList.toggle('is-hidden',view==='database');
+      if(view==='reservations'){primaryLabel.textContent='+ New Booking';loadReservations();}
+      else if(view==='orders'){primaryLabel.textContent='+ New Order';loadOrders();}
+      else if(view==='menu'||view==='live-menu'){
+        primaryLabel.textContent='+ New Menu Item';
+        if(view==='menu')loadMenu();
+        else renderLiveMenuView();
+      }
+      else if(view==='site'){primaryLabel.textContent='+ New Booking';renderSiteView();}
+      else{primaryLabel.textContent='Save DB Snapshot';loadBackups();}
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+    function closeAllRightModals(){
+      if(typeof closeModal==='function'&&adminModal.classList.contains('open'))closeModal();
+      if(typeof closeOrderModal==='function'&&orderModal.classList.contains('open'))closeOrderModal();
+      if(typeof closeMenuModal==='function'&&menuModal.classList.contains('open'))closeMenuModal();
+    }
+    viewBtns.forEach(b=>b.addEventListener('click',()=>{
+      closeAllRightModals();
+      switchView(b.dataset.view);
+    }));
+    if(viewSiteBtn)viewSiteBtn.addEventListener('click',()=>{
+      closeAllRightModals();
+      switchView('site');
+    });
+    if(liveMenuBtn)liveMenuBtn.addEventListener('click',()=>{
+      closeAllRightModals();
+      switchView('live-menu');
+    });
+    document.getElementById('liveMenuAddBtn').addEventListener('click',()=>{
+      closeAllRightModals();
+      openMenuModal(null);
+    });
+    document.getElementById('liveMenuFullGrid').addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-lm-edit]');
+      if(!btn)return;
+      const item=currentMenu.find(x=>x.ref===btn.dataset.lmEdit);
+      if(item)openMenuModal(item);
+    });
+    primaryActionBtn.addEventListener('click',()=>{
+      closeAllRightModals();
+      if(currentView==='reservations'||currentView==='site')openModal(null);
+      else if(currentView==='orders')openOrderModal(null);
+      else if(currentView==='menu'||currentView==='live-menu')openMenuModal(null);
+      else saveDbSnapshot();
+    });
+
+    // ---------------- RESERVATIONS ----------------
+    const resTable=document.getElementById('resTable'), resBody=document.getElementById('resBody');
+    const loadingSkel=document.getElementById('loadingSkeleton'), emptyState=document.getElementById('emptyState');
+    const syncStatus=document.getElementById('syncStatus'), searchInput=document.getElementById('searchInput'), dateFilter=document.getElementById('dateFilter');
+    const resStatusTabs=document.querySelectorAll('#resStatusTabs .tab');
+    const adminModal=document.getElementById('adminModal'), adminForm=document.getElementById('adminForm');
+    const mGuests=document.getElementById('mGuests'), mStatus=document.getElementById('mStatus'), mDate=document.getElementById('mDate'), mTime=document.getElementById('mTime'), mName=document.getElementById('mName'), mPhone=document.getElementById('mPhone'), mNotes=document.getElementById('mNotes'), saveModalBtn=document.getElementById('saveModalBtn');
+
+    async function loadSlots(){
+      const targetDate=filterDate||todayIso;
+      document.getElementById('slotDateLabel').textContent=targetDate+(targetDate===todayIso?' (Today)':'');
+      try{
+        const r=await fetch('/api/availability?date='+encodeURIComponent(targetDate));
+        if(!r.ok)return;
+        const data=await r.json();
+        const slotsRow=document.getElementById('slotsRow');
+        slotsRow.innerHTML=(data.slots||[]).map(s=>{
+          const cls=!s.available?'full':(s.remaining<=2?'busy':'');
+          return `<div class="slot-pill ${cls}"><strong>${esc(s.time)}</strong><span class="anim-num" data-an-target="${Number(s.booked||0)}" data-an-suffix="/6 tables" data-an-key="slot:${esc(targetDate)}:${esc(s.time)}">0/6 tables</span></div>`;
+        }).join('');
+        animateChildren(slotsRow);
+      }catch(e){}
+    }
+
+    async function loadReservations(){
+      loadingSkel.style.display='block';
+      resTable.style.display='none';
+      emptyState.style.display='none';
+      const params=new URLSearchParams();
+      if(filterDate)params.set('date',filterDate);
+      if(filterStatus)params.set('status',filterStatus);
+      if(searchTerm)params.set('q',searchTerm);
+      try{
+        const [resResp]=await Promise.all([fetch('/api/reservations?'+params.toString()),loadSlots()]);
+        if(!resResp.ok)throw new Error('Failed');
+        const data=await resResp.json();
+        currentRows=data.reservations||[];
+        const st=data.stats||{};
+        lastResTotal=Number(st.total||0);
+        const seatedNow=Number(st.seated||0), completedRes=Number(st.completed||0), cancelledRes=Number(st.cancelled||0), confirmedRes=Number(st.confirmed||0);
+        const arrivedGuests=typeof st.arrivedGuests==='number'?st.arrivedGuests:(seatedNow+completedRes);
+        const seatedGuests=Number(st.seatedGuests||0);
+        animateNumber(document.getElementById('statArrived'),arrivedGuests);
+        animateNumber(document.getElementById('statSeatedNow'),seatedNow);
+        animateNumber(document.getElementById('statSeatedGuests'),seatedGuests);
+        animateNumber(document.getElementById('statCompletedRes'),completedRes);
+        animateNumber(document.getElementById('statBookings'),lastResTotal);
+        animateNumber(document.getElementById('statConfirmed'),confirmedRes);
+        animateNumber(document.getElementById('statGuests'),Number(st.activeGuests||0));
+        animateNumber(document.getElementById('statCancelledRes'),cancelledRes);
+        animateNumber(document.getElementById('navResCount'),lastResTotal);
+        animateNumber(document.getElementById('tabResAll'),lastResTotal);
+        animateNumber(document.getElementById('tabResConfirmed'),confirmedRes);
+        animateNumber(document.getElementById('tabResSeated'),seatedNow);
+        animateNumber(document.getElementById('tabResCompleted'),completedRes);
+        animateNumber(document.getElementById('tabResCancelled'),cancelledRes);
+        animateNumber(document.getElementById('dbResCount'),lastResTotal);
+        updateCombinedDbCount();
+        syncStatus.textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        renderRows();
+      }catch(err){
+        loadingSkel.style.display='none';
+        showBanner('Could not load reservations from server.py.');
+      }
+    }
+
+    function renderRows(){
+      loadingSkel.style.display='none';
+      if(!currentRows.length){resTable.style.display='none';emptyState.style.display='block';return;}
+      emptyState.style.display='none';resTable.style.display='table';
+      resBody.innerHTML=currentRows.map(r=>{
+        const actions=[];
+        if(r.status==='confirmed'){
+          actions.push(`<button type="button" class="btn sm" data-action="status" data-ref="${esc(r.ref)}" data-next="seated">Seat</button>`);
+          actions.push(`<button type="button" class="btn sm" data-action="edit" data-ref="${esc(r.ref)}">Edit</button>`);
+          actions.push(`<button type="button" class="btn sm danger" data-action="status" data-ref="${esc(r.ref)}" data-next="cancelled">Cancel</button>`);
+        }else if(r.status==='seated'){
+          actions.push(`<button type="button" class="btn sm" data-action="status" data-ref="${esc(r.ref)}" data-next="completed">Complete</button>`);
+          actions.push(`<button type="button" class="btn sm" data-action="edit" data-ref="${esc(r.ref)}">Edit</button>`);
+        }else{
+          actions.push(`<button type="button" class="btn sm" data-action="status" data-ref="${esc(r.ref)}" data-next="confirmed">Restore</button>`);
+          actions.push(`<button type="button" class="btn sm danger" data-action="delete" data-ref="${esc(r.ref)}">${pendingDeleteRef===r.ref?'Confirm Delete?':'Delete'}</button>`);
+        }
+        const guestMatch=String(r.guests||'').match(/^(\d+)(.*)$/);
+        const partyHtml=guestMatch
+          ?`<span class="anim-num" data-an-target="${guestMatch[1]}" data-an-suffix="${esc(guestMatch[2])}" data-an-key="res:${esc(r.ref)}:guests">0${esc(guestMatch[2])}</span>`
+          :esc(r.guests);
+        return `<tr>
+          <td data-label="Reference" class="mono"><strong>${esc(r.ref)}</strong></td>
+          <td data-label="Date & Time" class="mono">${esc(r.date)}<br>${esc(r.time)}</td>
+          <td data-label="Guest"><div class="guest-name">${esc(r.name)}</div><div class="guest-phone">${esc(r.phone)}</div></td>
+          <td data-label="Party">${partyHtml}</td>
+          <td data-label="Notes" class="notes-cell">${esc(r.notes||'—')}</td>
+          <td data-label="Status"><span class="status-badge status-${esc(r.status)}">${esc(r.status)}</span></td>
+          <td data-label="Actions"><div class="row-actions">${actions.join('')}</div></td>
+        </tr>`;
+      }).join('');
+      animateChildren(resBody);
+    }
+
+    async function updateStatus(ref, nextStatus){
+      showBanner('');
+      try{
+        const r=await fetch('/api/reservations/'+encodeURIComponent(ref),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:nextStatus})});
+        const data=await r.json().catch(()=>({}));
+        if(!r.ok){showBanner(data.error||'Could not update status.');return;}
+        pendingDeleteRef=null;await loadReservations();
+      }catch(e){showBanner('Network error while updating reservation.');}
+    }
+
+    async function deleteReservation(ref){
+      if(pendingDeleteRef!==ref){pendingDeleteRef=ref;renderRows();return;}
+      showBanner('');
+      try{
+        const r=await fetch('/api/reservations/'+encodeURIComponent(ref),{method:'DELETE'});
+        const data=await r.json().catch(()=>({}));
+        if(!r.ok){showBanner(data.error||'Could not delete reservation.');return;}
+        pendingDeleteRef=null;await loadReservations();
+      }catch(e){showBanner('Network error while deleting reservation.');}
+    }
+
+    resBody.addEventListener('click',e=>{
+      const btn=e.target.closest('button[data-action]');
+      if(!btn)return;
+      const action=btn.dataset.action, ref=btn.dataset.ref;
+      if(action==='status')updateStatus(ref,btn.dataset.next);
+      else if(action==='delete')deleteReservation(ref);
+      else if(action==='edit'){const row=currentRows.find(x=>x.ref===ref);if(row)openModal(row);}
+    });
+
+    function clearModalErrors(){['errMDate','errMTime','errMName','errMPhone','errMForm'].forEach(id=>{document.getElementById(id).textContent='';});}
+    function openModal(row){
+      clearModalErrors();editingRef=row?row.ref:null;
+      document.getElementById('modalTitle').textContent=row?'Edit Booking · '+row.ref:'New Table Booking';
+      mGuests.value=row?row.guests:'2 Guests';mStatus.value=row?row.status:'confirmed';mStatus.disabled=!row;
+      mDate.min=todayIso;mDate.value=row?row.date:(filterDate||todayIso);mTime.value=row?row.time:'6:30 PM';
+      mName.value=row?row.name:'';mPhone.value=row?row.phone:'';mNotes.value=row?row.notes:'';
+      document.getElementById('saveModalLabel').textContent=row?'Update Booking':'Create Booking';
+      adminModal.classList.add('open');adminModal.setAttribute('aria-hidden','false');
+    }
+    function closeModal(){adminModal.classList.remove('open');adminModal.setAttribute('aria-hidden','true');editingRef=null;}
+    document.getElementById('closeModalBtn').addEventListener('click',closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click',closeModal);
+    adminModal.addEventListener('click',e=>{if(e.target===adminModal)closeModal();});
+
+    adminForm.addEventListener('submit',async e=>{
+      e.preventDefault();clearModalErrors();
+      const payload={guests:mGuests.value,date:mDate.value,time:mTime.value,name:mName.value.trim(),phone:mPhone.value.trim(),notes:mNotes.value.trim()};
+      if(editingRef)payload.status=mStatus.value;
+      saveModalBtn.disabled=true;
+      try{
+        const url=editingRef?'/api/reservations/'+encodeURIComponent(editingRef):'/api/reservations';
+        const resp=await fetch(url,{method:editingRef?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok){
+          const errs=data.errors||{};
+          if(errs.date)document.getElementById('errMDate').textContent=errs.date;
+          if(errs.time)document.getElementById('errMTime').textContent=errs.time;
+          if(errs.name)document.getElementById('errMName').textContent=errs.name;
+          if(errs.phone)document.getElementById('errMPhone').textContent=errs.phone;
+          if(data.error&&!Object.keys(errs).length)document.getElementById('errMForm').textContent=data.error;
+          return;
+        }
+        closeModal();await loadReservations();
+      }catch(err){document.getElementById('errMForm').textContent='Could not reach server.py.';}
+      finally{saveModalBtn.disabled=false;}
+    });
+
+    resStatusTabs.forEach(tab=>tab.addEventListener('click',()=>{
+      resStatusTabs.forEach(t=>t.setAttribute('aria-selected','false'));
+      tab.setAttribute('aria-selected','true');filterStatus=tab.dataset.status;pendingDeleteRef=null;loadReservations();
+    }));
+    let searchTimer=null;
+    searchInput.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchTerm=searchInput.value.trim();loadReservations();},220);});
+    dateFilter.addEventListener('change',()=>{filterDate=dateFilter.value;loadReservations();});
+    document.getElementById('todayBtn').addEventListener('click',()=>{filterDate=todayIso;dateFilter.value=todayIso;loadReservations();});
+    document.getElementById('allDatesBtn').addEventListener('click',()=>{filterDate='';dateFilter.value='';loadReservations();});
+    document.getElementById('refreshBtn').addEventListener('click',loadReservations);
+    document.getElementById('emptyResetBtn').addEventListener('click',()=>{
+      filterStatus='';filterDate='';searchTerm='';dateFilter.value='';searchInput.value='';
+      resStatusTabs.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.status==='')));loadReservations();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click',()=>{
+      const headers=['Reference','Date','Time','Name','Phone','Guests','Status','Notes'];
+      const lines=[headers.join(',')].concat(currentRows.map(r=>[r.ref,r.date,r.time,r.name,r.phone,r.guests,r.status,r.notes||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+      const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vintage-cafe-reservations-'+(filterDate||'all')+'.csv';a.click();URL.revokeObjectURL(a.href);
+    });
+
+    // ---------------- ORDERS ----------------
+    const ordTable=document.getElementById('ordTable'), ordBody=document.getElementById('ordBody'), ordEmptyState=document.getElementById('ordEmptyState');
+    const ordStatusTabs=document.querySelectorAll('#ordStatusTabs .tab'), ordSearchInput=document.getElementById('ordSearchInput');
+    const orderModal=document.getElementById('orderModal'), orderForm=document.getElementById('orderForm');
+    const oName=document.getElementById('oName'), oPhone=document.getElementById('oPhone'), oType=document.getElementById('oType'), oTable=document.getElementById('oTable'), oTotal=document.getElementById('oTotal'), oStatus=document.getElementById('oStatus'), oItems=document.getElementById('oItems'), oNotes=document.getElementById('oNotes'), saveOrderBtn=document.getElementById('saveOrderBtn');
+
+    async function loadOrders(){
+      const params=new URLSearchParams();
+      if(ordFilterStatus)params.set('status',ordFilterStatus);
+      if(ordSearchTerm)params.set('q',ordSearchTerm);
+      try{
+        const r=await fetch('/api/orders?'+params.toString());
+        if(!r.ok)throw new Error('Failed');
+        const data=await r.json();
+        currentOrders=data.orders||[];
+        const st=data.stats||{};
+        lastOrdTotal=Number(st.total||0);
+        const pendingOrd=Number(st.pending||0), prepOrd=Number(st.preparing||0), servedOrd=Number(st.served||0), compOrd=Number(st.completed||0), cancOrd=Number(st.cancelled||0);
+        animateNumber(document.getElementById('statOrders'),lastOrdTotal);
+        animateNumber(document.getElementById('statOrdPending'),pendingOrd);
+        animateNumber(document.getElementById('statOrdActive'),prepOrd+servedOrd);
+        animateNumber(document.getElementById('statOrdCompleted'),compOrd);
+        animateNumber(document.getElementById('statOrdCancelled'),cancOrd);
+        animateNumber(document.getElementById('statRevenue'),Number(st.revenue||0),{prefix:'₹',decimals:0});
+        animateNumber(document.getElementById('navOrdCount'),lastOrdTotal);
+        animateNumber(document.getElementById('tabOrdAll'),lastOrdTotal);
+        animateNumber(document.getElementById('tabOrdPending'),pendingOrd);
+        animateNumber(document.getElementById('tabOrdPreparing'),prepOrd);
+        animateNumber(document.getElementById('tabOrdServed'),servedOrd);
+        animateNumber(document.getElementById('tabOrdCompleted'),compOrd);
+        animateNumber(document.getElementById('tabOrdCancelled'),cancOrd);
+        animateNumber(document.getElementById('dbOrdCount'),lastOrdTotal);
+        updateCombinedDbCount();
+        document.getElementById('ordSyncStatus').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        renderOrders();
+      }catch(e){showBanner('Could not load orders from server.py.');}
+    }
+
+    function renderOrders(){
+      if(!currentOrders.length){ordTable.style.display='none';ordEmptyState.style.display='block';return;}
+      ordEmptyState.style.display='none';ordTable.style.display='table';
+      ordBody.innerHTML=currentOrders.map(o=>{
+        const actions=[];
+        if(o.status==='pending'){
+          actions.push(`<button type="button" class="btn sm" data-oact="status" data-ref="${esc(o.ref)}" data-next="preparing">Prepare</button>`);
+          actions.push(`<button type="button" class="btn sm" data-oact="edit" data-ref="${esc(o.ref)}">Edit</button>`);
+          actions.push(`<button type="button" class="btn sm danger" data-oact="status" data-ref="${esc(o.ref)}" data-next="cancelled">Cancel</button>`);
+        }else if(o.status==='preparing'){
+          actions.push(`<button type="button" class="btn sm" data-oact="status" data-ref="${esc(o.ref)}" data-next="served">Serve</button>`);
+          actions.push(`<button type="button" class="btn sm" data-oact="edit" data-ref="${esc(o.ref)}">Edit</button>`);
+        }else if(o.status==='served'){
+          actions.push(`<button type="button" class="btn sm" data-oact="status" data-ref="${esc(o.ref)}" data-next="completed">Complete</button>`);
+        }else{
+          actions.push(`<button type="button" class="btn sm danger" data-oact="delete" data-ref="${esc(o.ref)}">${pendingDeleteOrderRef===o.ref?'Confirm Delete?':'Delete'}</button>`);
+        }
+        return `<tr>
+          <td data-label="Order Ref" class="mono"><strong>${esc(o.ref)}</strong></td>
+          <td data-label="Type">${esc(o.orderType)}<br><span class="mono" style="color:var(--muted)">${esc(o.tableLabel||'—')}</span></td>
+          <td data-label="Customer"><div class="guest-name">${esc(o.customerName)}</div><div class="guest-phone">${esc(o.phone||'—')}</div></td>
+          <td data-label="Items" class="notes-cell">${esc(o.items)}${o.notes?'<br><span style="color:var(--muted)">Note: '+esc(o.notes)+'</span>':''}</td>
+          <td data-label="Total" class="mono"><span class="anim-num" data-an-target="${Number(o.totalAmount||0)}" data-an-prefix="₹" data-an-decimals="2" data-an-key="ord:${esc(o.ref)}:total">₹0.00</span></td>
+          <td data-label="Status"><span class="status-badge status-${esc(o.status)}">${esc(o.status)}</span></td>
+          <td data-label="Actions"><div class="row-actions">${actions.join('')}</div></td>
+        </tr>`;
+      }).join('');
+      animateChildren(ordBody);
+    }
+
+    ordBody.addEventListener('click',async e=>{
+      const btn=e.target.closest('button[data-oact]');
+      if(!btn)return;
+      const act=btn.dataset.oact, ref=btn.dataset.ref;
+      if(act==='status'){
+        const r=await fetch('/api/orders/'+encodeURIComponent(ref),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:btn.dataset.next})});
+        if(r.ok){pendingDeleteOrderRef=null;loadOrders();}
+      }else if(act==='delete'){
+        if(pendingDeleteOrderRef!==ref){pendingDeleteOrderRef=ref;renderOrders();return;}
+        const r=await fetch('/api/orders/'+encodeURIComponent(ref),{method:'DELETE'});
+        if(r.ok){pendingDeleteOrderRef=null;loadOrders();}
+      }else if(act==='edit'){
+        const row=currentOrders.find(x=>x.ref===ref);if(row)openOrderModal(row);
+      }
+    });
+
+    function clearOrderErrors(){['errOName','errOPhone','errOTotal','errOItems','errOForm'].forEach(id=>{document.getElementById(id).textContent='';});}
+    function openOrderModal(row){
+      clearOrderErrors();editingOrderRef=row?row.ref:null;
+      document.getElementById('orderModalTitle').textContent=row?'Edit Order · '+row.ref:'New Cafe Order';
+      oName.value=row?row.customerName:'';oPhone.value=row?row.phone:'';oType.value=row?row.orderType:'Dine-in';
+      oTable.value=row?row.tableLabel:'';oTotal.value=row?row.totalAmount:0;oStatus.value=row?row.status:'pending';oStatus.disabled=!row;
+      oItems.value=row?row.items:'';oNotes.value=row?row.notes:'';
+      document.getElementById('saveOrderLabel').textContent=row?'Update Order':'Save Order';
+      orderModal.classList.add('open');orderModal.setAttribute('aria-hidden','false');
+    }
+    function closeOrderModal(){orderModal.classList.remove('open');orderModal.setAttribute('aria-hidden','true');editingOrderRef=null;}
+    document.getElementById('emptyNewOrderBtn').addEventListener('click',()=>openOrderModal(null));
+    document.getElementById('closeOrderModalBtn').addEventListener('click',closeOrderModal);
+    document.getElementById('cancelOrderModalBtn').addEventListener('click',closeOrderModal);
+    orderModal.addEventListener('click',e=>{if(e.target===orderModal)closeOrderModal();});
+
+    orderForm.addEventListener('submit',async e=>{
+      e.preventDefault();clearOrderErrors();
+      const payload={customerName:oName.value.trim(),phone:oPhone.value.trim(),orderType:oType.value,tableLabel:oTable.value.trim(),totalAmount:oTotal.value,items:oItems.value.trim(),notes:oNotes.value.trim()};
+      if(editingOrderRef)payload.status=oStatus.value;
+      saveOrderBtn.disabled=true;
+      try{
+        const url=editingOrderRef?'/api/orders/'+encodeURIComponent(editingOrderRef):'/api/orders';
+        const resp=await fetch(url,{method:editingOrderRef?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok){
+          const errs=data.errors||{};
+          if(errs.customerName)document.getElementById('errOName').textContent=errs.customerName;
+          if(errs.phone)document.getElementById('errOPhone').textContent=errs.phone;
+          if(errs.totalAmount)document.getElementById('errOTotal').textContent=errs.totalAmount;
+          if(errs.items)document.getElementById('errOItems').textContent=errs.items;
+          if(data.error&&!Object.keys(errs).length)document.getElementById('errOForm').textContent=data.error;
+          return;
+        }
+        closeOrderModal();await loadOrders();
+      }catch(err){document.getElementById('errOForm').textContent='Could not reach server.py.';}
+      finally{saveOrderBtn.disabled=false;}
+    });
+
+    ordStatusTabs.forEach(tab=>tab.addEventListener('click',()=>{
+      ordStatusTabs.forEach(t=>t.setAttribute('aria-selected','false'));
+      tab.setAttribute('aria-selected','true');ordFilterStatus=tab.dataset.ostatus;pendingDeleteOrderRef=null;loadOrders();
+    }));
+    let ordTimer=null;
+    ordSearchInput.addEventListener('input',()=>{clearTimeout(ordTimer);ordTimer=setTimeout(()=>{ordSearchTerm=ordSearchInput.value.trim();loadOrders();},220);});
+    document.getElementById('ordRefreshBtn').addEventListener('click',loadOrders);
+    document.getElementById('exportOrdCsvBtn').addEventListener('click',()=>{
+      const headers=['OrderRef','Type','Table','Customer','Phone','Total','Status','Items','Notes'];
+      const lines=[headers.join(',')].concat(currentOrders.map(o=>[o.ref,o.orderType,o.tableLabel,o.customerName,o.phone,o.totalAmount,o.status,o.items,o.notes||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+      const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vintage-cafe-orders.csv';a.click();URL.revokeObjectURL(a.href);
+    });
+
+    // ---------------- MENU ----------------
+    const menuTable=document.getElementById('menuTable'), menuBody=document.getElementById('menuBody'), menuEmptyState=document.getElementById('menuEmptyState');
+    const menuCatTabs=document.querySelectorAll('#menuCatTabs .tab'), menuSearchInput=document.getElementById('menuSearchInput');
+    const menuModal=document.getElementById('menuModal'), menuForm=document.getElementById('menuForm');
+    const miName=document.getElementById('miName'), miCategory=document.getElementById('miCategory'), miTag=document.getElementById('miTag'), miPrice=document.getElementById('miPrice'), miImage=document.getElementById('miImage'), miAvailable=document.getElementById('miAvailable'), miDesc=document.getElementById('miDesc'), saveMenuBtn=document.getElementById('saveMenuBtn');
+    const CAT_LABELS={plates:'Plates & Bakes',drinks:'Coffee & Drinks',celebrations:'Celebrations'};
+
+    async function loadMenu(){
+      const params=new URLSearchParams();
+      if(menuFilterCat)params.set('category',menuFilterCat);
+      if(menuSearchTerm)params.set('q',menuSearchTerm);
+      try{
+        const r=await fetch('/api/menu?'+params.toString());
+        if(!r.ok)throw new Error('Failed');
+        const data=await r.json();
+        currentMenu=data.items||[];
+        const st=data.stats||{};
+        lastMenuTotal=Number(st.total||0);
+        animateNumber(document.getElementById('navMenuCount'),lastMenuTotal);
+        animateNumber(document.getElementById('tabMenuAll'),lastMenuTotal);
+        animateNumber(document.getElementById('tabMenuPlates'),Number(st.plates||0));
+        animateNumber(document.getElementById('tabMenuDrinks'),Number(st.drinks||0));
+        animateNumber(document.getElementById('tabMenuCelebrations'),Number(st.celebrations||0));
+        animateNumber(document.getElementById('dbMenuCount'),lastMenuTotal);
+        updateCombinedDbCount();
+        document.getElementById('menuSyncStatus').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+        renderMenu();
+      }catch(e){showBanner('Could not load menu items from server.py.');}
+    }
+
+    function renderMenu(){
+      if(!currentMenu.length){menuTable.style.display='none';menuEmptyState.style.display='block';return;}
+      menuEmptyState.style.display='none';menuTable.style.display='table';
+      menuBody.innerHTML=currentMenu.map(m=>{
+        const thumb=m.imageUrl?`<img class="menu-thumb-sm" src="${esc(m.imageUrl)}" alt="">`:'';
+        const visClass=m.available?'status-available':'status-hidden';
+        const visLabel=m.available?'Visible':'Hidden';
+        const toggleLabel=m.available?'Hide':'Show';
+        return `<tr>
+          <td data-label="Ref" class="mono"><strong>${esc(m.ref)}</strong></td>
+          <td data-label="Dish / Drink"><div class="menu-row-title">${thumb}<div><div class="guest-name">${esc(m.name)}</div><div class="guest-phone">${esc(m.tag||'—')}</div></div></div></td>
+          <td data-label="Category">${esc(CAT_LABELS[m.category]||m.category)}</td>
+          <td data-label="Description" class="notes-cell">${esc(m.description||'—')}</td>
+          <td data-label="Price Display" class="mono">${esc(m.priceLabel||'Pricing in-cafe')}</td>
+          <td data-label="Visibility"><span class="status-badge ${visClass}">${visLabel}</span></td>
+          <td data-label="Actions"><div class="row-actions">
+            <button type="button" class="btn sm" data-mact="toggle" data-ref="${esc(m.ref)}" data-next="${m.available?'0':'1'}">${toggleLabel}</button>
+            <button type="button" class="btn sm" data-mact="edit" data-ref="${esc(m.ref)}">Edit</button>
+            <button type="button" class="btn sm danger" data-mact="delete" data-ref="${esc(m.ref)}">${pendingDeleteMenuRef===m.ref?'Confirm Delete?':'Delete'}</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    menuBody.addEventListener('click',async e=>{
+      const btn=e.target.closest('button[data-mact]');
+      if(!btn)return;
+      const act=btn.dataset.mact, ref=btn.dataset.ref;
+      if(act==='toggle'){
+        const r=await fetch('/api/menu/'+encodeURIComponent(ref),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({available:btn.dataset.next==='1'})});
+        if(r.ok){pendingDeleteMenuRef=null;loadMenu();}
+      }else if(act==='delete'){
+        if(pendingDeleteMenuRef!==ref){pendingDeleteMenuRef=ref;renderMenu();return;}
+        const r=await fetch('/api/menu/'+encodeURIComponent(ref),{method:'DELETE'});
+        if(r.ok){pendingDeleteMenuRef=null;loadMenu();}
+      }else if(act==='edit'){
+        const row=currentMenu.find(x=>x.ref===ref);if(row)openMenuModal(row);
+      }
+    });
+
+    function clearMenuErrors(){['errMiName','errMiCategory','errMiTag','errMiPrice','errMiImage','errMiForm'].forEach(id=>{document.getElementById(id).textContent='';});}
+    function openMenuModal(row){
+      clearMenuErrors();editingMenuRef=row?row.ref:null;
+      document.getElementById('menuModalTitle').textContent=row?'Edit Menu Item · '+row.ref:'New Menu Item';
+      miName.value=row?row.name:'';miCategory.value=row?row.category:(menuFilterCat||'plates');
+      miTag.value=row?row.tag:'';miPrice.value=row?row.priceLabel:'Pricing in-cafe';
+      miImage.value=row?row.imageUrl:'';miAvailable.value=row?(row.available?'1':'0'):'1';
+      miDesc.value=row?row.description:'';
+      document.getElementById('saveMenuLabel').textContent=row?'Update Menu Item':'Save Menu Item';
+      menuModal.classList.add('open');menuModal.setAttribute('aria-hidden','false');
+    }
+    function closeMenuModal(){menuModal.classList.remove('open');menuModal.setAttribute('aria-hidden','true');editingMenuRef=null;}
+    document.getElementById('emptyNewMenuBtn').addEventListener('click',()=>openMenuModal(null));
+    document.getElementById('closeMenuModalBtn').addEventListener('click',closeMenuModal);
+    document.getElementById('cancelMenuModalBtn').addEventListener('click',closeMenuModal);
+    menuModal.addEventListener('click',e=>{if(e.target===menuModal)closeMenuModal();});
+
+    menuForm.addEventListener('submit',async e=>{
+      e.preventDefault();clearMenuErrors();
+      const payload={name:miName.value.trim(),category:miCategory.value,tag:miTag.value.trim(),priceLabel:miPrice.value.trim()||'Pricing in-cafe',imageUrl:miImage.value.trim(),available:miAvailable.value==='1',description:miDesc.value.trim()};
+      saveMenuBtn.disabled=true;
+      try{
+        const url=editingMenuRef?'/api/menu/'+encodeURIComponent(editingMenuRef):'/api/menu';
+        const resp=await fetch(url,{method:editingMenuRef?'PATCH':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+        const data=await resp.json().catch(()=>({}));
+        if(!resp.ok){
+          const errs=data.errors||{};
+          if(errs.name)document.getElementById('errMiName').textContent=errs.name;
+          if(errs.category)document.getElementById('errMiCategory').textContent=errs.category;
+          if(errs.tag)document.getElementById('errMiTag').textContent=errs.tag;
+          if(errs.priceLabel)document.getElementById('errMiPrice').textContent=errs.priceLabel;
+          if(errs.imageUrl)document.getElementById('errMiImage').textContent=errs.imageUrl;
+          if(data.error&&!Object.keys(errs).length)document.getElementById('errMiForm').textContent=data.error;
+          return;
+        }
+        closeMenuModal();await loadMenu();
+      }catch(err){document.getElementById('errMiForm').textContent='Could not reach server.py.';}
+      finally{saveMenuBtn.disabled=false;}
+    });
+
+    menuCatTabs.forEach(tab=>tab.addEventListener('click',()=>{
+      menuCatTabs.forEach(t=>t.setAttribute('aria-selected','false'));
+      tab.setAttribute('aria-selected','true');menuFilterCat=tab.dataset.mcat;pendingDeleteMenuRef=null;loadMenu();
+    }));
+    let menuTimer=null;
+    menuSearchInput.addEventListener('input',()=>{clearTimeout(menuTimer);menuTimer=setTimeout(()=>{menuSearchTerm=menuSearchInput.value.trim();loadMenu();},220);});
+    document.getElementById('menuRefreshBtn').addEventListener('click',loadMenu);
+    document.getElementById('exportMenuCsvBtn').addEventListener('click',()=>{
+      const headers=['Ref','Name','Category','Tag','PriceLabel','Available','Image','Description'];
+      const lines=[headers.join(',')].concat(currentMenu.map(m=>[m.ref,m.name,m.category,m.tag||'',m.priceLabel||'',m.available?'visible':'hidden',m.imageUrl||'',m.description||''].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')));
+      const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vintage-cafe-menu.csv';a.click();URL.revokeObjectURL(a.href);
+    });
+
+    // ---------------- DATABASE & BACKUPS ----------------
+    const backupTable=document.getElementById('backupTable'), backupBody=document.getElementById('backupBody'), backupEmptyState=document.getElementById('backupEmptyState');
+
+    async function loadBackups(){
+      try{
+        const r=await fetch('/api/backups');
+        if(!r.ok)throw new Error('Failed');
+        const data=await r.json();
+        const db=data.database||{}, list=data.backups||[];
+        const kb=Math.max(1,Math.round((db.sizeBytes||0)/1024));
+        document.getElementById('dbFileName').textContent=db.file||'reservations.db';
+        animateNumber(document.getElementById('dbFileSize'),kb,{suffix:' KB'});
+        animateNumber(document.getElementById('dbResCount'),Number(db.reservations||0));
+        animateNumber(document.getElementById('dbOrdCount'),Number(db.orders||0));
+        animateNumber(document.getElementById('dbMenuCount'),Number(db.menuItems||lastMenuTotal||0));
+        animateNumber(document.getElementById('dbSnapCount'),list.length);
+        animateNumber(document.getElementById('navSnapCount'),list.length);
+        document.getElementById('dbSyncStatus').textContent='Checked '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+        if(!list.length){backupTable.style.display='none';backupEmptyState.style.display='block';return;}
+        backupEmptyState.style.display='none';backupTable.style.display='table';
+        backupBody.innerHTML=list.map(b=>{
+          const restoreBtn=b.format==='json'
+            ?`<button type="button" class="btn sm" data-bact="restore" data-file="${esc(b.file)}">${pendingRestoreFile===b.file?'Confirm Restore?':'Restore'}</button>`
+            :'';
+          const bakKb=Math.max(1,Math.round((b.sizeBytes||0)/1024));
+          return `<tr>
+            <td data-label="Backup File" class="mono"><strong>${esc(b.file)}</strong></td>
+            <td data-label="Format" class="mono">${esc(b.format.toUpperCase())}</td>
+            <td data-label="Size" class="mono"><span class="anim-num" data-an-target="${bakKb}" data-an-suffix=" KB" data-an-key="bak:${esc(b.file)}">0 KB</span></td>
+            <td data-label="Saved At" class="mono">${esc(b.modifiedAt)}</td>
+            <td data-label="Actions"><div class="row-actions">
+              <a class="btn sm" href="/api/backups/download?file=${encodeURIComponent(b.file)}">Download ↓</a>
+              ${restoreBtn}
+            </div></td>
+          </tr>`;
+        }).join('');
+        animateChildren(backupBody);
+      }catch(e){showBanner('Could not load database backup list.');}
+    }
+
+    async function saveDbSnapshot(){
+      showBanner('');
+      const btn=document.getElementById('saveSnapshotBtn'), quick=document.getElementById('quickSaveDbBtn');
+      btn.disabled=true;quick.disabled=true;
+      try{
+        const r=await fetch('/api/backup/save',{method:'POST'});
+        const data=await r.json().catch(()=>({}));
+        if(!r.ok)throw new Error(data.error||'Backup failed');
+        const s=data.saved;
+        showBanner(`Database snapshot saved: ${s.dbFile} & ${s.jsonFile} (${s.counts.reservations} reservations, ${s.counts.orders} orders).`,true);
+        if(currentView!=='database')switchView('database');
+        else await loadBackups();
+      }catch(e){showBanner('Could not save database snapshot.');}
+      finally{btn.disabled=false;quick.disabled=false;}
+    }
+
+    backupBody.addEventListener('click',async e=>{
+      const btn=e.target.closest('button[data-bact="restore"]');
+      if(!btn)return;
+      const file=btn.dataset.file;
+      if(pendingRestoreFile!==file){pendingRestoreFile=file;loadBackups();return;}
+      showBanner('');
+      try{
+        const r=await fetch('/api/backup/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file})});
+        const data=await r.json().catch(()=>({}));
+        if(!r.ok){showBanner(data.error||'Restore failed.');return;}
+        pendingRestoreFile=null;
+        showBanner(`Restored ${data.counts.reservations} reservations and ${data.counts.orders} orders from ${data.restored}.`,true);
+        await Promise.all([loadBackups(),loadReservations(),loadOrders(),loadMenu()]);
+      }catch(err){showBanner('Network error during restore.');}
+    });
+
+    document.getElementById('quickSaveDbBtn').addEventListener('click',saveDbSnapshot);
+    document.getElementById('saveSnapshotBtn').addEventListener('click',saveDbSnapshot);
+    document.getElementById('refreshBackupsBtn').addEventListener('click',loadBackups);
+
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){
+        if(adminModal.classList.contains('open'))closeModal();
+        if(orderModal.classList.contains('open'))closeOrderModal();
+        if(menuModal.classList.contains('open'))closeMenuModal();
+      }
+    });
+
+    (function initScrollProgress(){
+      const bar=document.getElementById('scrollProgressBar');
+      const mask=document.getElementById('scrollBlurMask');
+      if(!bar)return;
+      const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const stiffness=280, damping=18, mass=0.3;
+      let current=0, velocity=0, target=0, rafId=null, lastTime=0;
+      function getTarget(){
+        const doc=document.documentElement;
+        const maxScroll=Math.max(1,doc.scrollHeight-window.innerHeight);
+        return Math.min(1,Math.max(0,window.scrollY/maxScroll));
+      }
+      function render(val){
+        const clamped=Math.max(0,Math.min(1,val));
+        bar.style.transform=`scaleX(${clamped.toFixed(5)})`;
+        if(mask)mask.style.opacity=window.scrollY>16?'1':'0';
+      }
+      function step(ts){
+        if(!lastTime)lastTime=ts;
+        const dt=Math.min(0.032,(ts-lastTime)/1000);
+        lastTime=ts;
+        const accel=(-stiffness*(current-target)-damping*velocity)/mass;
+        velocity+=accel*dt;
+        current+=velocity*dt;
+        if(Math.abs(target-current)<0.0004&&Math.abs(velocity)<0.0008){
+          current=target;velocity=0;render(current);rafId=null;lastTime=0;return;
+        }
+        render(current);
+        rafId=requestAnimationFrame(step);
+      }
+      function onScroll(){
+        target=getTarget();
+        if(reduced){current=target;render(current);return;}
+        if(!rafId){lastTime=0;rafId=requestAnimationFrame(step);}
+      }
+      window.addEventListener('scroll',onScroll,{passive:true});
+      window.addEventListener('resize',onScroll,{passive:true});
+      onScroll();
+    })();
+
+    Promise.all([loadReservations(),loadOrders(),loadMenu(),loadBackups()]);
+  </script>
+</body>
+</html>

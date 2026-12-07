@@ -1,0 +1,83 @@
+{
+  "name": "Vintage Cafe",
+  "category": "Fast food restaurant",
+  "rating": 5.0,
+  "reviewCount": 8,
+  "address": "6RQW+4PW, J P Colony, Patiala Gate, Sangrur, Punjab 148001, India",
+  "serviceOptions": [
+    "Dine-in"
+  ],
+  "listedHoursNote": "Google listing supplied by the owner says: Open · Closes 8 PM. Confirm daily hours before publishing.",
+  "menu": [
+    {
+      "name": "Olive & Paneer Pizza",
+      "category": "Plates & Bakes",
+      "description": "Golden cheese-baked crust topped with seasoned paneer cubes, black olives, green capsicum, and sliced onions.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/cheese-pizza.jpg"
+    },
+    {
+      "name": "Vegetable Cheese Pizza",
+      "category": "Plates & Bakes",
+      "description": "Melted mozzarella pull with crisp capsicum and onions, baked to order for sharing around the table.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/pizza-pull.jpg"
+    },
+    {
+      "name": "Club Sandwich & Ice Cream",
+      "category": "Plates & Bakes",
+      "description": "Toasted layered vegetable club sandwich paired with two bowls of chocolate-drizzled vanilla ice cream.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/club-sandwich.jpg"
+    },
+    {
+      "name": "Chocolate-Swirl Cold Coffee",
+      "category": "Coffee & Drinks",
+      "description": "Signature chilled coffee prepared with 100% pure milk and finished with rich chocolate swirls.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/cold-coffee-duo.jpg"
+    },
+    {
+      "name": "Iced Chocolate Coffee",
+      "category": "Coffee & Drinks",
+      "description": "Tall chocolate-drizzled cold coffee crafted for unhurried afternoon and evening catch-ups.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/iced-mocha.jpg"
+    },
+    {
+      "name": "Rose-Petal Celebration Mocktails",
+      "category": "Coffee & Drinks",
+      "description": "Chilled blue mocktails garnished with fresh rose petals, served alongside candlelit table settings.",
+      "price": null,
+      "pricingNote": "Ask in-cafe for pricing",
+      "image": "/assets/gallery/celebration-mocktails.jpg"
+    },
+    {
+      "name": "Birthday & Anniversary Setup",
+      "category": "Celebrations",
+      "description": "Custom decorated celebration table with candles, fresh rose petals, balloons, flowers, and celebration cake.",
+      "price": null,
+      "pricingNote": "Ask staff in-cafe for setup details",
+      "image": "/assets/gallery/celebration-table.jpg"
+    }
+  ],
+  "phone": null,
+  "website": null,
+  "customerFeedback": [
+    "Food is very tasty and fresh.",
+    "The staff was friendly and attentive, making sure everything was perfect.",
+    "Yummy taste — 100% pure milk used."
+  ],
+  "primaryCta": "Get Directions",
+  "directionsUrl": "https://maps.app.goo.gl/ZSCjt4VgZLjCZ4R66",
+  "social": {
+    "googleMaps": "https://maps.app.goo.gl/cd1RdTFiRHAndpd1A",
+    "instagram": null,
+    "facebook": null
+  }
+}
